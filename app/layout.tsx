@@ -1,68 +1,65 @@
 import "./globals.css";
 import "./polish.css";
+import "./redesign.css";
 import Link from "next/link";
+import SiteHeader from "./components/SiteHeader";
+import CookieBanner from "./components/CookieBanner";
 
 export const metadata = {
-  title: "OGBE Barbers & Salon | Luxury Grooming & Hair Salon in Walsall",
-  description: "Walsall's premier barbershop & hair salon at 14–16 Bridge Street, WS1 1HP. Elevate Your Image with professional haircuts, skin fades, braids, locs, and digital gift cards.",
+  title: "OGBE Barbers & Salon | Barber & Hair Salon in Walsall",
+  description: "Barbershop and hair salon at 14-16 Bridge Street, Walsall WS1 1HP. Skin fades, beard grooming, braids, locs and gift cards. Appointments and walk-ins welcome.",
   manifest: "/manifest.webmanifest",
-  icons: { icon: "/images/logo.jpeg" }
+  icons: { icon: "/images/logo.jpeg" },
+  openGraph: { title: "OGBE Barbers & Salon - Walsall", description: "Elevate Your Image.", images: ["/images/hero.jpeg"], locale: "en_GB" }
 };
 
-const links = [
-  ["/about", "About Us"],
-  ["/services", "Services & Pricing"],
-  ["/book", "Book Appointment"],
-  ["/gift-cards", "Gift Cards"],
-  ["/team", "Our Team"],
-  ["/gallery", "Gallery"],
-  ["/shop", "Shop"],
-  ["/rewards", "OGBE Rewards"],
-  ["/careers", "Careers"],
-  ["/contact", "Contact Us"],
-  ["/account", "My Account"]
-];
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "HairSalon",
+  name: "OGBE Barbers & Salon",
+  telephone: "+447501774197",
+  image: "/images/hero.jpeg",
+  address: { "@type": "PostalAddress", streetAddress: "14-16 Bridge Street", addressLocality: "Walsall", postalCode: "WS1 1HP", addressCountry: "GB" },
+  openingHoursSpecification: [
+    { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], opens: "09:00", closes: "20:30" },
+    { "@type": "OpeningHoursSpecification", dayOfWeek: "Sunday", opens: "10:00", closes: "18:30" }
+  ]
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-GB">
       <body>
-        <header className="site-header">
-          <Link href="/" className="logo-link" aria-label="OGBE Barbers and Salon Home">
-            <img src="/images/logo.jpeg" alt="OGBE Barbers & Salon - Elevate Your Image" className="site-logo" />
-          </Link>
-          <nav aria-label="Main Navigation">
-            {links.map(([href, label]) => {
-              const isGift = href === "/gift-cards";
-              return (
-                <Link
-                  key={href}
-                  href={href}
-                  className={`nav-item ${isGift ? "nav-gift-highlight" : ""}`}
-                >
-                  {isGift ? "🎁 Digital Gift Cards" : label}
-                </Link>
-              );
-            })}
-          </nav>
-        </header>
-        <main>{children}</main>
-        <footer className="site-footer">
-          <div className="footer-brand">
-            <img src="/images/logo.jpeg" alt="OGBE Logo" className="footer-logo" />
-            <p className="footer-motto">Quality. Style. Culture. Confidence.</p>
-            <p className="footer-tagline">ELEVATE YOUR IMAGE</p>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <a href="#main" className="rd-skip">Skip to content</a>
+        <SiteHeader />
+        <main id="main">{children}</main>
+        <footer className="rd-footer">
+          <div className="rd-footer-grid">
+            <div>
+              <img src="/images/logo.jpeg" alt="OGBE Barbers & Salon" className="rd-footer-logo" />
+              <p className="rd-motto">Quality. Style. Culture. Confidence.</p>
+              <p className="rd-tag">ELEVATE YOUR IMAGE</p>
+            </div>
+            <div>
+              <h4>Visit</h4>
+              <p>14-16 Bridge Street<br />Walsall, WS1 1HP<br />United Kingdom</p>
+              <p><a href="tel:07501774197">07501 774197</a><br /><a href="https://wa.me/447501774197" target="_blank" rel="noopener noreferrer">WhatsApp us</a></p>
+            </div>
+            <div>
+              <h4>Opening Hours</h4>
+              <p>Mon-Sat: 9:00 AM - 8:30 PM<br />Sun: 10:00 AM - 6:30 PM</p>
+              <p>Appointments and walk-ins welcome.</p>
+            </div>
+            <div>
+              <h4>Explore</h4>
+              <p><Link href="/book">Book</Link><br /><Link href="/services">Services</Link><br /><Link href="/gift-cards">Gift Cards</Link><br /><Link href="/rewards">Rewards</Link></p>
+              <p><Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link> · <Link href="/cancellation">Cancellations</Link></p>
+            </div>
           </div>
-          <div className="footer-info">
-            <p><strong>Address:</strong> 14–16 Bridge Street, Walsall, WS1 1HP, United Kingdom</p>
-            <p><strong>Telephone:</strong> <a href="tel:07501774197">07501 774197</a></p>
-            <p><strong>Opening Hours:</strong> Mon–Sat: 9:00 AM – 8:30 PM | Sun: 10:00 AM – 6:30 PM</p>
-            <p>Appointments and walk-ins welcome.</p>
-          </div>
-          <div className="footer-copy">
-            <p>&copy; {new Date().getFullYear()} OGBE Barbers &amp; Salon. All rights reserved.</p>
-          </div>
+          <div className="footer-copy"><p>&copy; {new Date().getFullYear()} OGBE Barbers &amp; Salon. All rights reserved.</p></div>
         </footer>
+        <CookieBanner />
       </body>
     </html>
   );

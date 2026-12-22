@@ -1,0 +1,18 @@
+export const metadata = { title: "Privacy Policy | OGBE Barbers & Salon" };
+
+export default function Page() {
+  return (
+    <div className="content-page-container legal">
+      <div className="section-header"><h1>Privacy Policy</h1></div>
+      <p className="legal-note">Draft for review by OGBE Barbers &amp; Salon before relying on it.</p>
+      <h2>Who we are</h2>
+      <p>OGBE Barbers &amp; Salon, 14-16 Bridge Street, Walsall, WS1 1HP. Telephone 07501 774197.</p>
+      <h2>What we collect</h2>
+      <p>Details you give us when booking or buying: name, contact details, appointment and payment information.</p>
+      <h2>How we use it</h2>
+      <p>To manage appointments, send confirmations, process payments and run our rewards programme.</p>
+      <h2>Your rights</h2>
+      <p>Under UK GDPR you can ask to see, correct or delete your data by contacting us on the number above.</p>
+    </div>
+  );
+}
