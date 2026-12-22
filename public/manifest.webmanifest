@@ -1,0 +1,16 @@
+{
+  "name": "OGBE Barbers & Salon",
+  "short_name": "OGBE",
+  "description": "Luxury Barbershop & Hair Salon at 14–16 Bridge Street, Walsall, WS1 1HP",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#D4AF37",
+  "icons": [
+    {
+      "src": "/images/logo.jpeg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    }
+  ]
+}
