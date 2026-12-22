@@ -17,7 +17,7 @@ export default function CareersPage() {
 
       <div className="principle-banner">
         <h2>Why Build Your Career at 14–16 Bridge Street?</h2>
-        <p style={{ maxWidth: "700px", margin: "0.5rem auto 0", color: "#ccc" }}>
+        <p>
           We offer high walk-in footfall in central Walsall, transparent 66.67% commission splits or chair rental options, marketing support, and a luxury work environment.
         </p>
       </div>

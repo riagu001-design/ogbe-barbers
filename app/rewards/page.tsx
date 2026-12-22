@@ -9,6 +9,7 @@ export default function RewardsPage() {
         <p>Earn points with every appointment, unlock exclusive discounts, and celebrate birthdays in style.</p>
       </div>
 
+      <p className="notice">Rewards are not running yet. The card below is an example.</p>
       <div className="rewards-card-preview">
         <div className="digital-pass">
           <div className="pass-header">
@@ -16,8 +17,8 @@ export default function RewardsPage() {
             <span className="pass-status">TIER: GOLD PATRON</span>
           </div>
           <div className="pass-body">
-            <h3>Richard Agu</h3>
-            <p>Member ID: #OGBE-9421</p>
+            <h3>Sample client</h3>
+            <p>Member ID: #OGBE-0000</p>
             <div className="pass-points">
               <span>Points Balance</span>
               <strong>420 PTS</strong>
@@ -30,7 +31,7 @@ export default function RewardsPage() {
         </div>
       </div>
 
-      <div className="values-grid" style={{ marginTop: "3rem" }}>
+      <div className="values-grid">
         <div className="value-card">
           <h3>Earn 10 Points per £1</h3>
           <p>Points automatically accrue on your account ledger after every completed haircut, braid or loc appointment.</p>
@@ -45,8 +46,8 @@ export default function RewardsPage() {
         </div>
       </div>
 
-      <div style={{ textAlign: "center", marginTop: "3rem" }}>
-        <Link href="/book" className="btn btn-primary" style={{ marginRight: "1rem" }}>Book to Earn Points</Link>
+      <div className="actions">
+        <Link href="/book" className="btn btn-primary">Book to Earn Points</Link>
         <Link href="/account" className="btn btn-outline">Check My Points</Link>
       </div>
     </div>

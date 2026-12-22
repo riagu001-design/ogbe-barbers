@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
+import { useEffect, useState } from "react";
 import { calculateDepositPence, ServiceItem } from "@/lib/deposit";
 
 const allServices: ServiceItem[] = [
@@ -52,6 +51,18 @@ export default function BookingPage() {
   const [customerEmail, setCustomerEmail] = useState<string>("");
   const [confirmed, setConfirmed] = useState<boolean>(false);
 
+  // Preselect from /book?service=Name
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("service");
+    const found = allServices.find((s) => s.name === q);
+    if (found) setSelectedServices([found]);
+  }, []);
+
+  // Keep each new step in view, especially on phones
+  useEffect(() => {
+    if (step > 1) document.querySelector(".booking-stepper")?.scrollIntoView();
+  }, [step, confirmed]);
+
   const toggleService = (s: ServiceItem) => {
     if (selectedServices.some((item) => item.id === s.id)) {
       setSelectedServices(selectedServices.filter((item) => item.id !== s.id));
@@ -92,11 +103,11 @@ export default function BookingPage() {
                   const isChecked = selectedServices.some((item) => item.id === s.id);
                   const deposit = calculateDepositPence(s) / 100;
                   return (
-                    <div
+                    <button type="button" aria-pressed={isChecked}
                       key={s.id}
                       onClick={() => toggleService(s)}
                       className={`select-box ${isChecked ? "selected" : ""}`}
-                    >
+>
                       <div className="s-header">
                         <span className="s-cat">{s.category}</span>
                         <h3>{s.name}</h3>
@@ -106,7 +117,7 @@ export default function BookingPage() {
                         <span>Deposit: <strong>£{deposit}</strong></span>
                         <span className="duration-tag">{s.durationMin} mins</span>
                       </div>
-                    </div>
+                    </button>
                   );
                 })}
               </div>
@@ -130,19 +141,19 @@ export default function BookingPage() {
                 <label>Select Barber or Stylist</label>
                 <div className="staff-grid">
                   {staffList.map((st) => (
-                    <div
+                    <button type="button" aria-pressed={selectedStaff === st.id}
                       key={st.id}
                       onClick={() => setSelectedStaff(st.id)}
                       className={`staff-box ${selectedStaff === st.id ? "selected" : ""}`}
                     >
                       <h4>{st.name}</h4>
                       <p>{st.role}</p>
-                    </div>
+                    </button>
                   ))}
                 </div>
               </div>
 
-              <div className="form-group" style={{ marginTop: "1.5rem" }}>
+              <div className="form-group">
                 <label htmlFor="b-date">Select Date</label>
                 <input
                   type="date"
@@ -153,7 +164,7 @@ export default function BookingPage() {
                 />
               </div>
 
-              <div className="form-group" style={{ marginTop: "1.5rem" }}>
+              <div className="form-group">
                 <label>Select Time</label>
                 <div className="slots-grid">
                   {availableSlots.map((slot) => (
@@ -189,7 +200,7 @@ export default function BookingPage() {
                 <h3>Booking Summary</h3>
                 <p><strong>Selected Services:</strong> {selectedServices.map((s) => s.name).join(", ")}</p>
                 <p><strong>Estimated Total Duration:</strong> {totalDuration} minutes</p>
-                <p><strong>Tiered Deposit Required:</strong> £{(totalDepositPence / 100).toFixed(2)}</p>
+                <p><strong>Deposit:</strong> £{(totalDepositPence / 100).toFixed(2)}</p>
                 <p><strong>Appointment Time:</strong> {selectedDate} at {selectedTime}</p>
               </div>
 
@@ -199,25 +210,25 @@ export default function BookingPage() {
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Richard Agu"
+                    placeholder="Your name"
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     className="input-field"
                   />
                 </div>
                 <div className="form-group">
-                  <label>Telephone (for SMS reminder)</label>
+                  <label>Telephone</label>
                   <input
                     type="tel"
                     required
-                    placeholder="e.g. 07501 774197"
+                    placeholder="07…"
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
                     className="input-field"
                   />
                 </div>
-                <div className="form-group" style={{ gridColumn: "span 2" }}>
-                  <label>Email Address (for confirmation)</label>
+                <div className="form-group span-2">
+                  <label>Email address</label>
                   <input
                     type="email"
                     required
@@ -229,36 +240,36 @@ export default function BookingPage() {
                 </div>
               </div>
 
-              <div className="form-group" style={{ marginTop: "1.5rem" }}>
+              <div className="form-group">
                 <label>Payment Preference</label>
                 <div className="payment-options-grid">
-                  <div
+                  <button type="button" aria-pressed={paymentOption === "deposit"}
                     onClick={() => setPaymentOption("deposit")}
                     className={`pay-option ${paymentOption === "deposit" ? "selected" : ""}`}
                   >
-                    <h4>Pay Tiered Deposit Online (£{(totalDepositPence / 100).toFixed(2)})</h4>
-                    <p>Secures your slot. Pay remaining balance at the salon.</p>
-                  </div>
-                  <div
+                    <h4>Pay a deposit (£{(totalDepositPence / 100).toFixed(2)})</h4>
+                    <p>The salon will tell you how to pay it.</p>
+                  </button>
+                  <button type="button" aria-pressed={paymentOption === "full"}
                     onClick={() => setPaymentOption("full")}
                     className={`pay-option ${paymentOption === "full" ? "selected" : ""}`}
                   >
-                    <h4>Pay Full Amount Online (£{(totalBasePricePence / 100).toFixed(2)})</h4>
-                    <p>Seamless checkout. Walk out fresh without handling payment in salon.</p>
-                  </div>
-                  <div
+                    <h4>Pay in full (£{(totalBasePricePence / 100).toFixed(2)})</h4>
+                    <p>Starting price shown. The salon confirms the final figure.</p>
+                  </button>
+                  <button type="button" aria-pressed={paymentOption === "salon"}
                     onClick={() => setPaymentOption("salon")}
                     className={`pay-option ${paymentOption === "salon" ? "selected" : ""}`}
                   >
                     <h4>Pay at Salon (Cash / Card)</h4>
-                    <p>Card pre-authorisation to secure booking without immediate charge.</p>
-                  </div>
+                    <p>Cash or card on the day.</p>
+                  </button>
                 </div>
               </div>
 
               <div className="policy-agreement">
                 <p>
-                  <strong>Cancellation Policy:</strong> Reschedule or cancel up to 24 hours prior to your appointment for a full refund or transfer. Cancellations made under 24 hours forfeit the deposit to protect stylist chair time.
+                  <strong>Changes:</strong> call the salon on 07501 774197 to cancel or reschedule.
                 </p>
               </div>
 
@@ -269,7 +280,7 @@ export default function BookingPage() {
                   className="btn btn-primary"
                   onClick={() => setConfirmed(true)}
                 >
-                  Confirm &amp; Reserve Appointment
+                  Review request
                 </button>
               </div>
             </div>
@@ -277,18 +288,17 @@ export default function BookingPage() {
         </div>
       ) : (
         <div className="booking-success-box">
-          <div className="success-icon">✓</div>
-          <h2>Appointment Reserved!</h2>
-          <p>Thank you, <strong>{customerName}</strong>. Your appointment has been secured at OGBE Barbers &amp; Salon.</p>
+          <h2>One more step: send your request</h2>
+          <p>Your appointment is not booked yet. Send it on WhatsApp, or call 07501 774197, and the salon will confirm the time.</p>
           <div className="ticket-details">
-            <p><strong>Salon:</strong> 14–16 Bridge Street, Walsall, WS1 1HP</p>
-            <p><strong>Date &amp; Time:</strong> {selectedDate} at {selectedTime}</p>
+            <p><strong>Date and time:</strong> {selectedDate} at {selectedTime}</p>
             <p><strong>Services:</strong> {selectedServices.map((s) => s.name).join(", ")}</p>
-            <p><strong>Payment Mode:</strong> {paymentOption.toUpperCase()}</p>
-            <p><strong>Confirmation sent to:</strong> {customerEmail} &amp; {customerPhone}</p>
+            <p><strong>Name:</strong> {customerName}</p>
           </div>
-          <div style={{ marginTop: "2rem" }}>
-            <Link href="/" className="btn btn-primary">Return to Homepage</Link>
+          <div className="actions">
+            <a className="btn btn-primary" target="_blank" rel="noopener noreferrer" href={`https://wa.me/447501774197?text=${encodeURIComponent(`Hello OGBE, I would like to book ${selectedServices.map((s) => s.name).join(", ")} on ${selectedDate} at ${selectedTime} with ${staffList.find((x) => x.id === selectedStaff)?.name}. Payment: ${paymentOption}. Name: ${customerName}. Phone: ${customerPhone}. Email: ${customerEmail}.`)}`}>Send on WhatsApp</a>
+            <a className="btn" href="tel:07501774197">Call the salon</a>
+            <button type="button" className="btn" onClick={() => setConfirmed(false)}>Edit</button>
           </div>
         </div>
       )}

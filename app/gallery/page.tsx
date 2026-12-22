@@ -27,7 +27,7 @@ export default function GalleryPage() {
         ))}
       </div>
 
-      <div style={{ textAlign: "center", marginTop: "4rem" }}>
+      <div className="actions">
         <Link href="/book" className="btn btn-primary">Book Your Visit</Link>
       </div>
     </div>

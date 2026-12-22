@@ -1,6 +1,4 @@
 import "./globals.css";
-import "./polish.css";
-import "./redesign.css";
 import Link from "next/link";
 import SiteHeader from "./components/SiteHeader";
 import CookieBanner from "./components/CookieBanner";
@@ -9,7 +7,7 @@ export const metadata = {
   title: "OGBE Barbers & Salon | Barber & Hair Salon in Walsall",
   description: "Barbershop and hair salon at 14-16 Bridge Street, Walsall WS1 1HP. Skin fades, beard grooming, braids, locs and gift cards. Appointments and walk-ins welcome.",
   manifest: "/manifest.webmanifest",
-  icons: { icon: "/images/logo.jpeg" },
+  icons: { icon: "/images/icon.png" },
   openGraph: { title: "OGBE Barbers & Salon - Walsall", description: "Elevate Your Image.", images: ["/images/hero.jpeg"], locale: "en_GB" }
 };
 
@@ -37,9 +35,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="rd-footer">
           <div className="rd-footer-grid">
             <div>
-              <img src="/images/logo.jpeg" alt="OGBE Barbers & Salon" className="rd-footer-logo" />
-              <p className="rd-motto">Quality. Style. Culture. Confidence.</p>
-              <p className="rd-tag">ELEVATE YOUR IMAGE</p>
+              <img src="/home/img/word.webp" alt="OGBE Barbers & Salon" width="200" height="81" />
+              <p>Elevate Your Image.</p>
             </div>
             <div>
               <h4>Visit</h4>
@@ -57,6 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <p><Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link> · <Link href="/cancellation">Cancellations</Link></p>
             </div>
           </div>
+          <p className="rd-motto">Quality. Style. Culture. Confidence.</p>
           <div className="footer-copy"><p>&copy; {new Date().getFullYear()} OGBE Barbers &amp; Salon. All rights reserved.</p></div>
         </footer>
         <CookieBanner />

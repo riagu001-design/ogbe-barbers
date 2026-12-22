@@ -53,26 +53,10 @@ export default function ServicesPage() {
         <p>Precision barbering, braids, locs, and professional styling at 14–16 Bridge Street, Walsall.</p>
       </div>
 
-      <section className="principle-banner">
-        <h2>The OGBE 369 Principle</h2>
-        <div className="principle-grid">
-          <div className="p-card">
-            <h3>3 · Mindset</h3>
-            <p>Focus · Discipline · Consistency</p>
-          </div>
-          <div className="p-card">
-            <h3>6 · Services</h3>
-            <p>Haircuts · Fades · Beard Grooming · Locs · Braids · Styling</p>
-          </div>
-          <div className="p-card">
-            <h3>9 · Excellence</h3>
-            <p>Quality · Style · Confidence · Satisfaction · Community · Legacy · Growth · Energy · Impact</p>
-          </div>
-        </div>
-      </section>
+      <nav className="jump" aria-label="Jump to"><a className="btn" href="#barbering">Barbering</a><a className="btn" href="#salon">Braids and salon</a></nav>
 
       <div className="menu-columns">
-        <section className="menu-column">
+        <section className="menu-column" id="barbering">
           <h2>Barbering &amp; Grooming</h2>
           <div className="service-list">
             {barberingServices.map((s, idx) => (
@@ -93,7 +77,7 @@ export default function ServicesPage() {
           </div>
         </section>
 
-        <section className="menu-column">
+        <section className="menu-column" id="salon">
           <h2>Braids, Weaving &amp; Salon</h2>
           <div className="service-list">
             {salonServices.map((s, idx) => (

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 
 interface Product {
   id: string;
@@ -48,14 +47,14 @@ export default function ShopPage() {
         <div className="products-grid">
           {products.map((p) => (
             <div key={p.id} className="product-card">
-              <div className={`product-visual ${p.category === "Gift Cards" ? "gift" : ""}`}><img src="/images/logo.jpeg" alt="" /><span>{p.category === "Gift Cards" ? p.priceDisplay : p.category}</span></div>
+              <div className={`product-visual ${p.category === "Gift Cards" ? "gift" : ""}`}><img src="/home/img/emblem.webp" alt="" /><span>{p.category === "Gift Cards" ? p.priceDisplay : p.category}</span></div>
               <span className="p-cat">{p.category}</span>
               <h3>{p.name}</h3>
               <p className="p-desc">{p.desc}</p>
               <div className="product-footer">
                 <span className="p-price">{p.priceDisplay}</span>
                 <button className="btn btn-outline" onClick={() => addToCart(p)}>
-                  Add to Cart
+                  Add to basket
                 </button>
               </div>
             </div>
@@ -84,13 +83,13 @@ export default function ShopPage() {
               </div>
               <button
                 className="btn btn-primary"
-                style={{ width: "100%", marginTop: "1rem" }}
-                onClick={() => alert("Proceeding to Stripe GBP Secure Checkout...")}
+               
+                onClick={() => window.open(`https://wa.me/447501774197?text=${encodeURIComponent("Hello OGBE, I would like to order: " + cart.map((i) => `${i.qty} x ${i.product.name}`).join(", "))}`, "_blank", "noopener")}
               >
-                Checkout with Stripe (GBP)
+                Order on WhatsApp
               </button>
-              <small style={{ display: "block", textAlign: "center", marginTop: "0.5rem", color: "#888" }}>
-                In-store collection or UK Royal Mail delivery
+              <small>
+                The salon confirms stock, payment and collection.
               </small>
             </div>
           )}

@@ -68,6 +68,8 @@ export default function AdminDashboard() {
         </div>
       </div>
 
+      <p className="notice">Demo with made-up data. Not connected to real bookings or protected by sign-in.</p>
+
       <div className="dash-nav">
         <button className={`dash-tab ${activeTab === "overview" ? "active" : ""}`} onClick={() => setActiveTab("overview")}>
           Overview &amp; Metrics

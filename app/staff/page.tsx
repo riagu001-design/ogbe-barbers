@@ -34,6 +34,8 @@ export default function StaffDashboard() {
         </div>
       </div>
 
+      <p className="notice">Demo with made-up data. Not connected to real bookings or protected by sign-in.</p>
+
       <div className="metrics-grid">
         <div className="metric-box">
           <h4>Today's Appointments</h4>

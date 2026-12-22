@@ -29,7 +29,7 @@ export default function AboutPage() {
         </div>
       </div>
 
-      <section className="principle-banner" style={{ marginTop: "4rem" }}>
+      <section className="principle-banner">
         <h2>The OGBE 369 Philosophy</h2>
         <div className="principle-grid">
           <div className="p-card">
@@ -62,8 +62,8 @@ export default function AboutPage() {
         </div>
       </div>
 
-      <div style={{ textAlign: "center", marginTop: "3rem" }}>
-        <Link href="/book" className="btn btn-primary" style={{ marginRight: "1rem" }}>Book an Appointment</Link>
+      <div className="actions">
+        <Link href="/book" className="btn btn-primary">Book an Appointment</Link>
         <Link href="/services" className="btn btn-outline">Explore Our Services</Link>
       </div>
     </div>
