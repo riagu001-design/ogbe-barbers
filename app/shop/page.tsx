@@ -48,6 +48,7 @@ export default function ShopPage() {
         <div className="products-grid">
           {products.map((p) => (
             <div key={p.id} className="product-card">
+              <div className={`product-visual ${p.category === "Gift Cards" ? "gift" : ""}`}><img src="/images/logo.jpeg" alt="" /><span>{p.category === "Gift Cards" ? p.priceDisplay : p.category}</span></div>
               <span className="p-cat">{p.category}</span>
               <h3>{p.name}</h3>
               <p className="p-desc">{p.desc}</p>

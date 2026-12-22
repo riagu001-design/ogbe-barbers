@@ -14,7 +14,7 @@ export default function TeamPage() {
         {staffDirectory.map((staff) => (
           <div key={staff.id} className="team-profile-card">
             <div className="profile-image-wrap">
-              <img src={staff.avatarUrl} alt={`${staff.name} - ${staff.roleTitle}`} className="profile-img" />
+              <div className="profile-monogram" aria-label={`${staff.name} - ${staff.roleTitle}`}><img src="/images/logo.jpeg" alt="" className="monogram-logo" /><span>{staff.name.charAt(0)}</span></div>
               <span className="role-badge">{staff.category.toUpperCase()}</span>
             </div>
             <div className="profile-body">

@@ -4,8 +4,7 @@ export default function GalleryPage() {
   const galleryItems = [
     { src: "/images/hero.jpeg", title: "Master Barbers in Action", desc: "Precision skin fades and beard sculpting." },
     { src: "/images/salon-wide.jpeg", title: "Luxury Salon Stations", desc: "Gold slat walls, arch mirrors, and leather chairs." },
-    { src: "/images/salon-vertical.jpeg", title: "Signature Barber Chair", desc: "Hexagonal honeycomb ceiling illumination." },
-    { src: "/images/hero.jpeg", title: "Culture & Precision", desc: "Honouring African leaders and timeless style." }
+    { src: "/images/salon-vertical.jpeg", title: "Signature Barber Chair", desc: "Hexagonal honeycomb ceiling illumination." }
   ];
 
   return (
