@@ -2,8 +2,8 @@ import Link from "next/link";
 
 export default function GalleryPage() {
   const galleryItems = [
-    { src: "/images/hero.jpeg", title: "Master Barbers in Action", desc: "Precision skin fades and beard sculpting." },
-    { src: "/images/salon-wide.jpeg", title: "Luxury Salon Stations", desc: "Gold slat walls, arch mirrors, and leather chairs." },
+    { src: "/images/hero.jpeg", title: "The Salon Floor", desc: "Arched mirrors under honeycomb lighting." },
+    { src: "/images/salon-wide.jpeg", title: "The Stations", desc: "Gold slat walls, arch mirrors, and leather chairs." },
     { src: "/images/salon-vertical.jpeg", title: "Signature Barber Chair", desc: "Hexagonal honeycomb ceiling illumination." }
   ];
 

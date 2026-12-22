@@ -25,7 +25,7 @@ export default function AboutPage() {
           </div>
         </div>
         <div className="about-media">
-          <img src="/images/hero.jpeg" alt="Master barbers grooming clients at OGBE Barbers & Salon" />
+          <img src="/images/hero.jpeg" alt="Inside OGBE Barbers & Salon" />
         </div>
       </div>
 

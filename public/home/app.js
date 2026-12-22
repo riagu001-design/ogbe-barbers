@@ -1,6 +1,6 @@
 // Add your photos here, e.g. hero:'photos/hero.jpg' (hero, fades, salon, braids)
 const PHOTOS={};
-document.querySelectorAll('[data-slot]').forEach(f=>{const src=PHOTOS[f.dataset.slot];if(!src)return;const a=f.querySelector('.arch'),i=new Image();i.alt=f.querySelector('figcaption').textContent;i.onload=()=>a.replaceChildren(i);i.src=src});
+document.querySelectorAll('[data-slot]').forEach(f=>{const src=PHOTOS[f.dataset.slot];if(!src)return;const a=f.querySelector('.arch'),i=new Image();i.alt=f.querySelector('figcaption')?.textContent||'OGBE Barbers & Salon';i.onload=()=>a.replaceChildren(i);i.src=src});
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const burger=$('.burger'),menu=$('#menu');
 const setMenu=o=>{menu.hidden=!o;burger.setAttribute('aria-expanded',o);burger.textContent=o?'Close':'Menu';document.body.style.overflow=o?'hidden':''};
