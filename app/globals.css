@@ -305,3 +305,190 @@ section {
   font-size: 0.8rem;
   color: #666;
 }
+
+/* Official White & Gold Gift Card Design System */
+.official-voucher-card {
+  background: radial-gradient(circle at 70% 30%, #ffffff 0%, #fbf8f2 60%, #f4eee2 100%);
+  border: 3px solid #D4AF37;
+  border-radius: 16px;
+  padding: 1.5rem 1.8rem;
+  color: #1a1a1a;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(212, 175, 55, 0.4);
+  position: relative;
+  overflow: hidden;
+  margin-top: 1rem;
+}
+
+.ov-tagline {
+  display: flex;
+  gap: 1.5rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  color: #555;
+  font-weight: 700;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+  padding-bottom: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.ov-body {
+  display: grid;
+  grid-template-columns: 1.8fr 1.2fr;
+  gap: 1rem;
+  align-items: center;
+}
+
+.ov-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.ov-emblem {
+  height: 48px;
+  width: auto;
+  border-radius: 50%;
+}
+
+.ov-brand-title {
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: #1c1305;
+  line-height: 1;
+  margin: 0;
+  letter-spacing: 0.04em;
+}
+
+.ov-brand-sub {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #a37f1e;
+  letter-spacing: 0.18em;
+}
+
+.ov-headline-wrap {
+  margin: 1.2rem 0;
+}
+
+.ov-title {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: #8c6a18;
+  letter-spacing: 0.12em;
+  margin: 0;
+}
+
+.ov-subtitle {
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
+  color: #444;
+  font-weight: 700;
+  margin-top: 0.2rem;
+}
+
+.ov-pillars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  text-align: center;
+  font-size: 0.58rem;
+  font-weight: 700;
+  color: #222;
+  border-top: 1px solid rgba(212, 175, 55, 0.25);
+  padding-top: 0.8rem;
+}
+
+.ov-pillar span:first-child {
+  display: block;
+  font-size: 1rem;
+  margin-bottom: 0.2rem;
+}
+
+.ov-right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.85);
+  border: 2px solid #e8ca74;
+  border-radius: 12px;
+  padding: 1.2rem 1rem;
+  box-shadow: inset 0 0 12px rgba(212, 175, 55, 0.15);
+}
+
+.val-label {
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  color: #777;
+  font-weight: 700;
+}
+
+.val-amount {
+  font-size: 2.8rem;
+  color: #8c6a18;
+  font-weight: 900;
+  line-height: 1.1;
+  display: block;
+}
+
+.val-words {
+  font-size: 0.65rem;
+  color: #555;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.8rem;
+}
+
+.ov-code-badge {
+  background: #111;
+  color: #f2c94c;
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
+  border: 1px solid #D4AF37;
+  font-size: 0.75rem;
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.code-label {
+  color: #aaa;
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+}
+
+.code-text {
+  font-family: monospace;
+  font-weight: 800;
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+}
+
+.ov-footer {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid rgba(212, 175, 55, 0.25);
+  padding-top: 0.6rem;
+  margin-top: 1rem;
+  font-size: 0.65rem;
+  color: #666;
+  font-weight: 600;
+}
+
+.gift-details-meta {
+  margin-top: 1.5rem;
+  background: #141414;
+  border-left: 3px solid var(--gold);
+  padding: 1rem 1.2rem;
+  border-radius: 4px;
+}
+
+.gift-details-meta p {
+  font-size: 0.9rem;
+  margin-bottom: 0.3rem;
+}
+
+.meta-msg {
+  color: var(--gold-metallic);
+  font-style: italic;
+}
