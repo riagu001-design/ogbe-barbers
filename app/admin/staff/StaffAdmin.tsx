@@ -67,7 +67,7 @@ export default function StaffAdmin({ team, settings, entries, hours, today }: { 
             <li key={p.id} className="admin-card">
               <div><h3>{p.name}</h3><p>{p.hasPassword ? "Has a password" : "No password yet"} · {hours[p.id] ? "Hours set" : "Hours not set"}</p></div>
               <form className="owner-actions" onSubmit={async (e) => { e.preventDefault(); if (await send({ action: "password", id: p.id, password: drafts[p.id] }, `Password saved for ${p.name}: ${drafts[p.id]}`)) setDrafts({ ...drafts, [p.id]: "" }); }}>
-                <input className="input-field date-field" aria-label={`New password for ${p.name}`} placeholder="New password" autoComplete="off" minLength={8} required value={drafts[p.id] ?? ""} onChange={(e) => setDrafts({ ...drafts, [p.id]: e.target.value })} />
+                <input className="input-field date-field" aria-label={`New password for ${p.name}`} placeholder="4 characters" autoComplete="off" minLength={4} maxLength={4} required value={drafts[p.id] ?? ""} onChange={(e) => setDrafts({ ...drafts, [p.id]: e.target.value })} />
                 <button type="button" className="btn" onClick={() => setDrafts({ ...drafts, [p.id]: suggest() })}>Suggest one</button>
                 <button className="btn btn-primary" disabled={busy}>Save password</button>
                 {p.hasPassword && <button type="button" className="btn" disabled={busy} onClick={() => window.confirm(`Stop ${p.name} signing in?`) && send({ action: "password", id: p.id, password: "" }, `${p.name} can no longer sign in.`)}>Remove access</button>}

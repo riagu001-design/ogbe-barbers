@@ -13,7 +13,7 @@ export async function POST(req: Request) {
     const member = async () => (await getTeam()).find((m) => m.id === body.id);
     if (body.action === "password") {
       const password = String(body.password ?? "");
-      if (password && (password.length < 8 || password.length > 100)) return fail("Use at least 8 characters.");
+      if (password && password.length !== 4) return fail("The password must be exactly 4 characters.");
       if (!(await member())) return fail("That profile no longer exists. Refresh the page.");
       await setPassword(body.id, password);
     } else if (body.action === "hours") {

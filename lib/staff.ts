@@ -29,7 +29,7 @@ export async function change<T>(key: string, empty: T, edit: (data: T) => T) {
   }
 }
 
-type Login = { salt: string; hash: string; fails: number; lockedUntil: number };
+type Login = { salt: string; hash: string; fails: number; lockedUntil: number; locks?: number };
 type Logins = Record<string, Login>;
 const LOGINS = "staff/logins.json", HOURS = "staff/hours.json", MONEY = "staff/earnings.json", SETTINGS = "staff/settings.json";
 
@@ -58,19 +58,23 @@ export async function setPassword(id: string, password: string) {
 const sign = (v: string) => createHmac("sha256", process.env.ADMIN_PASSWORD!).update(`staff:${v}`).digest("hex");
 
 export async function logIn(id: string, password: string) {
-  const login = (await read<Logins>(LOGINS, {})).data[id];
-  if (!login || !process.env.ADMIN_PASSWORD) return null;
-  if (login.lockedUntil > Date.now()) throw new Refused("Too many wrong tries. Wait 15 minutes, or ask the owner for a new password.");
-  const ok = timingSafeEqual(Buffer.from(hashOf(password, login.salt)), Buffer.from(login.hash));
-  if (!ok || login.fails) await change<Logins>(LOGINS, {}, (all) => {
-    const l = all[id];
-    if (!l) return all;
-    const fails = ok ? 0 : l.fails + 1;
-    return { ...all, [id]: { ...l, fails: fails % 5, lockedUntil: fails >= 5 ? Date.now() + 15 * 60_000 : 0 } };
+  if (!process.env.ADMIN_PASSWORD || !(await read<Logins>(LOGINS, {})).data[id]) return null;
+  // The try is counted before the password is checked, so guesses sent at the same time cannot slip past the lock.
+  let login: Login | undefined;
+  await change<Logins>(LOGINS, {}, (all) => {
+    login = all[id];
+    if (!login) return all;
+    const wait = Math.ceil((login.lockedUntil - Date.now()) / 60_000);
+    if (wait > 0) throw new Refused(`Too many wrong tries. Wait ${wait} ${wait === 1 ? "minute" : "minutes"}, or ask the owner for a new password.`);
+    const fails = login.fails + 1, locks = login.locks ?? 0;
+    // Five wrong tries lock the account: 15 minutes, doubling each time, up to a day.
+    return { ...all, [id]: fails < 5 ? { ...login, fails } : { ...login, fails: 0, locks: locks + 1, lockedUntil: Date.now() + Math.min(15 * 2 ** locks, 1440) * 60_000 } };
   });
-  if (!ok) return null;
+  if (!login || !timingSafeEqual(Buffer.from(hashOf(password, login.salt)), Buffer.from(login.hash))) return null;
+  const { salt } = login;
+  await change<Logins>(LOGINS, {}, (all) => (all[id]?.salt === salt ? { ...all, [id]: { ...all[id], fails: 0, locks: 0, lockedUntil: 0 } } : all));
   const exp = String(Date.now() + 14 * 864e5);
-  return `${id}.${exp}.${sign(`${id}.${exp}.${login.salt}`)}`;
+  return `${id}.${exp}.${sign(`${id}.${exp}.${salt}`)}`;
 }
 
 export async function staffMember() {
