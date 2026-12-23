@@ -4,6 +4,8 @@ import { changeBookings, getBookings } from "@/lib/bookings";
 import { clashes, slotsFor, type Booking } from "@/lib/booking-types";
 import { calculateDepositPence } from "@/lib/deposit";
 import { allServices } from "@/lib/services";
+import { getHours } from "@/lib/staff";
+import { works } from "@/lib/staff-types";
 import { getTeam, storageReady } from "@/lib/team";
 
 export const dynamic = "force-dynamic";
@@ -11,13 +13,22 @@ const fail = (error: string, status = 400) => NextResponse.json({ error }, { sta
 class Refused extends Error {}
 const OFFLINE = "We could not reach the booking system. Please call 07501 774197.";
 
+// Whether the chosen person (or, for "anyone", at least one of the team) works then.
+async function availability(staffId: string) {
+  const [team, hours] = await Promise.all([getTeam(), getHours()]);
+  const ids = staffId === "any" ? team.filter((m) => m.visible).map((m) => m.id) : [staffId];
+  return (date: string, time: string, minutes: number) => !ids.length || ids.some((id) => works(hours[id], date, time, minutes));
+}
+
 // Which start times are already taken. Returns times only, never customer details.
 export async function GET(req: Request) {
   const q = new URL(req.url).searchParams;
   const date = q.get("date") ?? "";
   const minutes = Number(q.get("minutes")) || 30;
   const list = storageReady() ? await getBookings().catch(() => []) : [];
-  return NextResponse.json({ taken: slotsFor(date, minutes).filter((t) => clashes(list, q.get("staff") ?? "any", date, t, minutes)) });
+  const staff = q.get("staff") ?? "any";
+  const free = storageReady() ? await availability(staff).catch(() => () => true) : () => true;
+  return NextResponse.json({ taken: slotsFor(date, minutes).filter((t) => !free(date, t, minutes) || clashes(list, staff, date, t, minutes)) });
 }
 
 export async function POST(req: Request) {
@@ -41,6 +52,8 @@ export async function POST(req: Request) {
     const staffId = text("staffId", 60) || "any";
     const member = staffId === "any" ? null : (await getTeam()).find((m) => m.id === staffId && m.visible);
     if (member === undefined) return fail("Please choose your barber or stylist again.");
+
+    if (!(await availability(staffId))(date, time, minutes)) return fail("That time is not available. Please choose another.");
 
     const booking: Booking = {
       id: crypto.randomUUID().slice(0, 8).toUpperCase(), created: new Date().toISOString(), status: "new",

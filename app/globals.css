@@ -179,3 +179,17 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .owner-actions{display:flex;flex-wrap:wrap;gap:8px}
 .owner-video{width:100%;max-height:60vh;background:#000;margin-bottom:20px}
 .booking-group{margin-top:40px}.booking-group .owner-list{margin-top:12px}.booking-group li p{margin:2px 0;overflow-wrap:anywhere}.slot-btn:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+
+/* team sign-in and earnings */
+.toast{position:sticky;top:82px;z-index:15;border:1px solid var(--gold);border-left-width:4px}
+.hours-row{display:grid;grid-template-columns:minmax(130px,200px) 1fr 1fr;gap:10px;align-items:center;margin-bottom:8px}
+.hours-row .input-field{min-width:0}.hours-row .time-sub{grid-column:2/-1}
+.date-field{width:auto;min-width:0;flex:1 1 200px}.full-row{flex-basis:100%}
+.owner-list .full-row li{display:block}
+form .owner-actions{margin:8px 0 16px}
+.done-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}.done-form label{display:grid;gap:4px;font-weight:600;max-width:160px}
+.metrics-grid{margin-bottom:24px}
+select.input-field{appearance:auto}
+@media (max-width:760px){.hours-row{grid-template-columns:1fr 1fr}.hours-row .owner-check{grid-column:1/-1}.hours-row .time-sub{grid-column:1/-1}}
+.dash-table.money-table{min-width:0;margin-bottom:24px}.walkin-form{align-items:end}
+@media (max-width:760px){.money-table th,.money-table td{padding:8px 3px;font-size:.82rem}.metrics-grid{grid-template-columns:1fr 1fr}.metrics-grid .metric-box{padding:16px}}

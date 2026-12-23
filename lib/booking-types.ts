@@ -1,4 +1,4 @@
-export type Status = "new" | "confirmed" | "declined" | "cancelled";
+export type Status = "new" | "confirmed" | "declined" | "cancelled" | "completed";
 export type Booking = {
   id: string; created: string; status: Status;
   services: string[]; minutes: number; depositPence: number;
@@ -32,5 +32,5 @@ export function slotsFor(date: string, minutes: number) {
 
 // A time is taken when a confirmed booking for the same person overlaps it.
 export const clashes = (list: Booking[], staffId: string, date: string, time: string, minutes: number, skip = "") =>
-  staffId !== "any" && list.some((b) => b.id !== skip && b.status === "confirmed" && b.staffId === staffId && b.date === date &&
+  staffId !== "any" && list.some((b) => b.id !== skip && (b.status === "confirmed" || b.status === "completed") && b.staffId === staffId && b.date === date &&
     toMinutes(time) < toMinutes(b.time) + b.minutes && toMinutes(b.time) < toMinutes(time) + minutes);

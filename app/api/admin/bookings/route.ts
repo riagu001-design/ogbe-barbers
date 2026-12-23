@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { signedIn } from "@/lib/auth";
-import { changeBookings } from "@/lib/bookings";
+import { changeBookings, getBookings } from "@/lib/bookings";
 import { clashes, type Status } from "@/lib/booking-types";
+import { completeBooking, Refused as StaffRefused } from "@/lib/staff";
+import { getTeam } from "@/lib/team";
 
 const fail = (error: string, status = 400) => NextResponse.json({ error }, { status });
 class Refused extends Error {}
@@ -12,16 +14,26 @@ async function handle(req: Request) {
   const id = q.get("id");
   const status = q.get("status") as Status;
   try {
+    if (q.has("done")) {
+      await completeBooking(String(id), Math.round(Number(q.get("done")) * 100));
+      return NextResponse.json({ bookings: await getBookings() });
+    }
+    const assign = q.has("staff") ? (await getTeam()).find((m) => m.id === q.get("staff")) : undefined;
     const bookings = await changeBookings((list) => {
       if (req.method === "DELETE") return list.filter((b) => b.id !== id);
       const found = list.find((b) => b.id === id);
+      if (q.has("staff")) {
+        if (!found || !assign || (found.status !== "new" && found.status !== "confirmed")) throw new Refused("That booking cannot be changed. Refresh the page.");
+        if (clashes(list, assign.id, found.date, found.time, found.minutes, found.id)) throw new Refused(`${assign.name} already has a confirmed booking at that time.`);
+        return list.map((b) => (b.id === id ? { ...b, staffId: assign.id, staffName: assign.name } : b));
+      }
       if (!found || !["new", "confirmed", "declined", "cancelled"].includes(status)) throw new Refused("That booking no longer exists. Refresh the page.");
       if (status === "confirmed" && clashes(list, found.staffId, found.date, found.time, found.minutes, found.id)) throw new Refused(`${found.staffName} already has a confirmed booking at that time.`);
       return list.map((b) => (b.id === id ? { ...b, status } : b));
     });
     return NextResponse.json({ bookings });
   } catch (e) {
-    if (e instanceof Refused) return fail(e.message, 409);
+    if (e instanceof Refused || e instanceof StaffRefused) return fail(e.message, 409);
     console.error(e);
     return fail("Could not save. Please try again.", 502);
   }

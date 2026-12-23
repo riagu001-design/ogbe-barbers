@@ -1,10 +1,13 @@
 import Link from "next/link";
+import { getHours } from "@/lib/staff";
+import { weekLines } from "@/lib/staff-types";
 import { getTeam } from "@/lib/team";
 
 export const dynamic = "force-dynamic";
 
 export default async function TeamPage() {
   const team = (await getTeam()).filter((m) => m.visible);
+  const saved = await getHours().catch(() => ({}) as Awaited<ReturnType<typeof getHours>>);
   return (
     <div className="team-container">
       <div className="section-header">
@@ -37,7 +40,12 @@ export default async function TeamPage() {
                   </ul>
                 </div>
               )}
-              {(m.days || m.hours) && (
+              {saved[m.id] ? (
+                <div className="hours-meta">
+                  <p><strong>Available:</strong></p>
+                  {weekLines(saved[m.id]).map((line) => <p className="time-sub" key={line}>{line}</p>)}
+                </div>
+              ) : (m.days || m.hours) && (
                 <div className="hours-meta">
                   {m.days && <p><strong>Available:</strong> {m.days}</p>}
                   {m.hours && <p className="time-sub">{m.hours}</p>}
