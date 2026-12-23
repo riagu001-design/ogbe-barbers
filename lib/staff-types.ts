@@ -11,17 +11,17 @@ export type Entry = {
 };
 
 export const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-export const DEFAULT_SETTINGS: Settings = { taxPercent: 0, shopPercent: 30 };
+export const DEFAULT_SETTINGS: Settings = { taxPercent: 12, shopPercent: 30 };
 export const blankHours = (): Hours => ({ week: DAY_NAMES.map((_, i) => ({ on: i < 6, start: i < 6 ? "09:00" : "10:00", end: i < 6 ? "20:30" : "18:30" })), off: [] });
 
 export const pounds = (pence: number) => `£${(pence / 100).toFixed(2)}`;
 export const startingPrice = (b: Booking) => allServices.filter((s) => b.services.includes(s.name)).reduce((n, s) => n + s.basePricePence, 0);
 
-// Tax comes off first; the rest is divided between the shop and the worker.
+// The shop takes its share of the full payment. Tax comes only out of the worker's part.
 export function split(amountPence: number, s: Settings) {
-  const taxPence = Math.round((amountPence * s.taxPercent) / 100);
-  const shopPence = Math.round(((amountPence - taxPence) * s.shopPercent) / 100);
-  return { amountPence, taxPence, shopPence, workerPence: amountPence - taxPence - shopPence };
+  const shopPence = Math.round((amountPence * s.shopPercent) / 100);
+  const taxPence = Math.round(((amountPence - shopPence) * s.taxPercent) / 100);
+  return { amountPence, taxPence, shopPence, workerPence: amountPence - shopPence - taxPence };
 }
 
 export const total = (list: Entry[]) => list.reduce((t, e) => ({
