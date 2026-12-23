@@ -8,7 +8,7 @@ export const metadata = { title: "Membership & Rewards | OGBE Barbers & Salon" }
 
 export default async function RewardsPage() {
   const all = (await getPackages().catch(() => [])).filter((p) => p.visible);
-  const plans = all.filter((p) => p.kind === "membership");
+  const plans = all.filter((p) => p.kind === "membership").sort((a, b) => b.pricePence - a.pricePence);
   const rewards = all.filter((p) => p.kind === "reward").sort((a, b) => a.points - b.points);
   return (
     <div className="content-page-container">
