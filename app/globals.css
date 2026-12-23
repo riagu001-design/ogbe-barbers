@@ -193,3 +193,4 @@ select.input-field{appearance:auto}
 @media (max-width:760px){.hours-row{grid-template-columns:1fr 1fr}.hours-row .owner-check{grid-column:1/-1}.hours-row .time-sub{grid-column:1/-1}}
 .dash-table.money-table{min-width:0;margin-bottom:24px}.walkin-form{align-items:end}
 @media (max-width:760px){.money-table th,.money-table td{padding:8px 3px;font-size:.82rem}.metrics-grid{grid-template-columns:1fr 1fr}.metrics-grid .metric-box{padding:16px}}
+@media (max-width:760px){.rd-footer-grid>div:nth-child(2){grid-column:1/-1}.rd-footer-grid>div:first-child{grid-column:1/-1}}

@@ -28,7 +28,7 @@ export default function CareersPage() {
             <span className="badge">{job.type}</span>
             <h3>{job.title}</h3>
             <p>{job.req}</p>
-            <a href="mailto:careers@ogbebarber.co.uk?subject=Application for OGBE Position" className="btn btn-outline" style={{ marginTop: "1rem" }}>
+            <a href="mailto:ogbebarbers@gmail.com?subject=Application for OGBE Position" className="btn btn-outline" style={{ marginTop: "1rem" }}>
               Apply Now
             </a>
           </div>

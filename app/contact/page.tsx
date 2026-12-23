@@ -17,8 +17,8 @@ export default function ContactPage() {
           <h3>Direct Inquiries</h3>
           <p>Telephone: <a href="tel:07501774197">07501 774197</a></p>
           <p>WhatsApp: <a href="https://wa.me/447501774197" target="_blank" rel="noopener noreferrer">Chat with us on WhatsApp</a></p>
-          <p>Email: <a href="mailto:info@ogbebarber.co.uk">info@ogbebarber.co.uk</a></p>
-          <p>Socials: @ogbebarber</p>
+          <p>Email: <a href="mailto:ogbebarbers@gmail.com">ogbebarbers@gmail.com</a></p>
+          <p>Socials (@ogbebarbersalon): <a href="https://www.tiktok.com/@ogbebarbersalon" target="_blank" rel="noopener noreferrer">TikTok</a> · <a href="https://www.instagram.com/ogbebarbersalon/" target="_blank" rel="noopener noreferrer">Instagram</a> · <a href="https://www.facebook.com/ogbebarbersalon" target="_blank" rel="noopener noreferrer">Facebook</a></p>
 
           <h3>Opening Times</h3>
           <ul>

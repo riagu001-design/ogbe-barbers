@@ -16,6 +16,8 @@ const jsonLd = {
   "@type": "HairSalon",
   name: "OGBE Barbers & Salon",
   telephone: "+447501774197",
+  email: "ogbebarbers@gmail.com",
+  sameAs: ["https://www.tiktok.com/@ogbebarbersalon", "https://www.instagram.com/ogbebarbersalon/", "https://www.facebook.com/ogbebarbersalon"],
   image: "/images/hero.jpeg",
   address: { "@type": "PostalAddress", streetAddress: "14-16 Bridge Street", addressLocality: "Walsall", postalCode: "WS1 1HP", addressCountry: "GB" },
   openingHoursSpecification: [
@@ -41,7 +43,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div>
               <h4>Visit</h4>
               <p>14-16 Bridge Street<br />Walsall, WS1 1HP<br />United Kingdom</p>
-              <p><a href="tel:07501774197">07501 774197</a><br /><a href="https://wa.me/447501774197" target="_blank" rel="noopener noreferrer">WhatsApp us</a></p>
+              <p><a href="tel:07501774197">07501 774197</a><br /><a href="https://wa.me/447501774197" target="_blank" rel="noopener noreferrer">WhatsApp us</a><br /><a href="mailto:ogbebarbers@gmail.com">ogbebarbers@gmail.com</a></p>
+              <p><a href="https://www.tiktok.com/@ogbebarbersalon" target="_blank" rel="noopener noreferrer">TikTok</a><br /><a href="https://www.instagram.com/ogbebarbersalon/" target="_blank" rel="noopener noreferrer">Instagram</a><br /><a href="https://www.facebook.com/ogbebarbersalon" target="_blank" rel="noopener noreferrer">Facebook</a></p>
             </div>
             <div>
               <h4>Opening Hours</h4>

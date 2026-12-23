@@ -120,3 +120,4 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .video-sec[hidden]{display:none}
 .video-sec h2{margin-bottom:32px}
 .video-sec video{display:block;margin:0 auto;width:auto;height:auto;max-width:100%;min-width:min(100%,280px);max-height:80vh;background:#000;border:3px solid var(--gold)}
+@media (max-width:760px){.cols>div:first-child{grid-column:1/-1}}
