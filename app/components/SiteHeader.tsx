@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const main = [["/services", "Services"], ["/team", "Team"], ["/gallery", "Gallery"], ["/shop", "Shop"], ["/contact", "Visit"]];
-const side = [["/gift-cards", "Gift cards"], ["/account", "Sign in"]];
+const side = [["/gift-cards", "Gift cards"]];
 const more = [["/about", "About"], ["/rewards", "Rewards"], ["/careers", "Careers"]];
 
 export default function SiteHeader() {

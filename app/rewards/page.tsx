@@ -48,7 +48,6 @@ export default function RewardsPage() {
 
       <div className="actions">
         <Link href="/book" className="btn btn-primary">Book to Earn Points</Link>
-        <Link href="/account" className="btn btn-outline">Check My Points</Link>
       </div>
     </div>
   );

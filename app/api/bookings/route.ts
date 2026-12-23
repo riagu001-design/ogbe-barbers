@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { alertOwner } from "@/lib/alert";
 import { changeBookings, getBookings } from "@/lib/bookings";
 import { clashes, slotsFor, type Booking } from "@/lib/booking-types";
 import { calculateDepositPence } from "@/lib/deposit";
@@ -55,6 +56,7 @@ export async function POST(req: Request) {
       if (clashes(list, staffId, date, time, minutes)) throw new Refused("That time has just been taken. Please choose another.");
       return [...list, booking];
     });
+    await alertOwner(booking);
     return NextResponse.json({ reference: booking.id });
   } catch (e) {
     if (e instanceof Refused) return fail(e.message, 409);
