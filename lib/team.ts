@@ -10,7 +10,10 @@ export const storageReady = () => Boolean(process.env.R2_ACCOUNT_ID && process.e
 async function r2(method: "GET" | "PUT" | "DELETE", key: string, body?: BodyInit, type?: string) {
   const client = new AwsClient({ accessKeyId: process.env.R2_ACCESS_KEY_ID!.trim(), secretAccessKey: process.env.R2_SECRET_ACCESS_KEY!.trim(), service: "s3", region: "auto" });
   const base = process.env.R2_ENDPOINT || `https://${process.env.R2_ACCOUNT_ID!.trim()}.r2.cloudflarestorage.com`;
-  const res = await client.fetch(`${base}/${(process.env.R2_BUCKET || "ogbe-team").trim()}/${key}`, { method, body, cache: "no-store", headers: type ? { "Content-Type": type } : undefined });
+  const url = `${base}/${(process.env.R2_BUCKET || "ogbe-team").trim()}/${key}`;
+  const signed = await client.sign(url, { method, body, headers: type ? { "Content-Type": type } : undefined });
+  // Send the original body, not the signed Request: that one goes out as a stream with no length, which R2 rejects (411).
+  const res = await fetch(signed.url, { method, body, cache: "no-store", headers: signed.headers });
   if (method === "GET" && res.status === 404) {
     // A missing bucket is a setup mistake, not an empty team.
     if (!(await res.clone().text()).includes("NoSuchBucket")) return null;
