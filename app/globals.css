@@ -207,3 +207,7 @@ select.input-field{appearance:auto}
 .member-number{color:var(--gold-hi);font-weight:700;letter-spacing:.06em;font-size:clamp(1rem,5cqw,1.3rem)}
 .member-since{color:var(--soft);font-size:clamp(.8rem,3.6cqw,.95rem)}
 .photo-btn{position:relative;margin:16px 0 8px}.photo-btn input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.photo-btn:focus-within{outline:3px solid var(--gold-hi);outline-offset:3px}
+.s-photo{width:88px;height:88px;flex:none;object-fit:cover;border-radius:6px}
+.service-row .s-info{flex:1}
+@media (max-width:760px){.s-photo{width:100%;height:auto;aspect-ratio:4/3}}
+.owner-actions .photo-btn{margin:0}
