@@ -35,7 +35,7 @@ export default function StaffAdmin({ team, settings, entries, hours, today }: { 
 
       <section className="booking-group">
         <h2>Earnings</h2>
-        <Totals entries={entries} today={today}>{(shown) => <>
+        <Totals owner entries={entries} today={today}>{(shown) => <>
           <div className="table-responsive">
             <table className="dash-table money-table">
               <thead><tr><th>Barber</th><th>Customers paid</th><th>Shop share</th><th>Tax</th><th>Take-home</th></tr></thead>
@@ -46,7 +46,7 @@ export default function StaffAdmin({ team, settings, entries, hours, today }: { 
             </table>
           </div>
           <h3>Every payment</h3>
-          <EntryList entries={shown} action={(e) => <button type="button" className="btn" disabled={busy} onClick={() => window.confirm(`Remove this ${pounds(e.amountPence)} payment for ${e.staffName}?`) && send({ action: "remove", id: e.id }, "Payment removed.")}>Remove</button>} />
+          <EntryList owner entries={shown} action={(e) => <button type="button" className="btn" disabled={busy} onClick={() => window.confirm(`Remove this ${pounds(e.amountPence)} payment for ${e.staffName}?`) && send({ action: "remove", id: e.id }, "Payment removed.")}>Remove</button>} />
         </>}</Totals>
       </section>
 

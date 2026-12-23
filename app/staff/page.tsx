@@ -18,5 +18,5 @@ export default async function StaffPage() {
   const [bookings, entries, hours] = await Promise.all([getBookings(), getEntries(), getHours()]);
   return <Dashboard name={me.name} today={ukNow().date}
     bookings={bookings.filter((b) => b.staffId === me.id && (b.status === "new" || b.status === "confirmed"))}
-    entries={entries.filter((e) => e.staffId === me.id)} hours={hours[me.id] ?? blankHours()} hoursSet={Boolean(hours[me.id])} />;
+    entries={entries.filter((e) => e.staffId === me.id).map((e) => ({ ...e, shopPence: 0 }))} hours={hours[me.id] ?? blankHours()} hoursSet={Boolean(hours[me.id])} />;
 }

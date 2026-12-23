@@ -11,7 +11,7 @@ export async function post(url: string, body: object) {
   return ((await res?.json().catch(() => null))?.error as string) ?? "Could not save. Please try again.";
 }
 
-export function Totals({ entries, today, children }: { entries: Entry[]; today: string; children?: (shown: Entry[]) => React.ReactNode }) {
+export function Totals({ entries, today, owner, children }: { entries: Entry[]; today: string; owner?: boolean; children?: (shown: Entry[]) => React.ReactNode }) {
   const list = periods(today);
   const [pick, setPick] = useState(2);
   const [, from, to] = list[pick];
@@ -21,7 +21,7 @@ export function Totals({ entries, today, children }: { entries: Entry[]; today: 
     <>
       <div className="dash-nav">{list.map(([name], i) => <button type="button" key={name} aria-pressed={pick === i} className={`dash-tab ${pick === i ? "active" : ""}`} onClick={() => setPick(i)}>{name}</button>)}</div>
       <div className="metrics-grid">
-        {([["Customers paid", t.amountPence], ["Shop share", t.shopPence], ["Tax (from barber)", t.taxPence], ["Barber take-home", t.workerPence]] as const).map(([label, value]) => (
+        {([["Customers paid", t.amountPence], ...(owner ? [["Shop share", t.shopPence] as const] : []), ["Tax (from barber)", t.taxPence], ["Barber take-home", t.workerPence]] as const).map(([label, value]) => (
           <div className="metric-box" key={label}><p>{label}</p><p className="metric-val">{pounds(value)}</p></div>
         ))}
       </div>
@@ -30,14 +30,14 @@ export function Totals({ entries, today, children }: { entries: Entry[]; today: 
   );
 }
 
-export function EntryList({ entries, action }: { entries: Entry[]; action?: (e: Entry) => React.ReactNode }) {
+export function EntryList({ entries, owner, action }: { entries: Entry[]; owner?: boolean; action?: (e: Entry) => React.ReactNode }) {
   if (!entries.length) return <p>No payments recorded in this period.</p>;
   return (
     <ul>
       {entries.map((e) => (
         <li className="statement-row" key={e.id}>
           <span>{day(e.date)} · {e.staffName} · {e.services.join(", ")} ({e.source === "walkin" ? "walk-in" : "booking"})</span>
-          <span>Paid {pounds(e.amountPence)} · shop {pounds(e.shopPence)} · tax {pounds(e.taxPence)} · barber take-home {pounds(e.workerPence)} {action?.(e)}</span>
+          <span>Paid {pounds(e.amountPence)} · {owner && `shop ${pounds(e.shopPence)} · `}tax {pounds(e.taxPence)} · barber take-home {pounds(e.workerPence)} {action?.(e)}</span>
         </li>
       ))}
     </ul>
