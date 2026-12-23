@@ -22,10 +22,9 @@ export async function POST(req: Request) {
       if (!(await member())) return fail("That profile no longer exists. Refresh the page.");
       await saveHours(body.id, hours);
     } else if (body.action === "settings") {
-      const taxPercent = Number(body.taxPercent), shopPercent = Number(body.shopPercent);
-      const fine = (n: number) => Number.isFinite(n) && n >= 0 && n <= 100;
-      if (!fine(taxPercent) || !fine(shopPercent)) return fail("Percentages must be between 0 and 100.");
-      await saveSettings({ taxPercent, shopPercent });
+      const taxPercent = Number(body.taxPercent);
+      if (!Number.isFinite(taxPercent) || taxPercent < 0 || taxPercent > 100) return fail("Tax must be between 0 and 100%.");
+      await saveSettings({ taxPercent });
     } else if (body.action === "remove") await removeEntry(String(body.id));
     else return fail("Unknown action.");
     return NextResponse.json({ ok: true });

@@ -21,7 +21,7 @@ export function Totals({ entries, today, children }: { entries: Entry[]; today: 
     <>
       <div className="dash-nav">{list.map(([name], i) => <button type="button" key={name} aria-pressed={pick === i} className={`dash-tab ${pick === i ? "active" : ""}`} onClick={() => setPick(i)}>{name}</button>)}</div>
       <div className="metrics-grid">
-        {([["Customers paid", t.amountPence], ["Shop share", t.shopPence], ["Tax (from worker)", t.taxPence], ["Worker take-home", t.workerPence]] as const).map(([label, value]) => (
+        {([["Customers paid", t.amountPence], ["Shop share", t.shopPence], ["Tax (from barber)", t.taxPence], ["Barber take-home", t.workerPence]] as const).map(([label, value]) => (
           <div className="metric-box" key={label}><p>{label}</p><p className="metric-val">{pounds(value)}</p></div>
         ))}
       </div>
@@ -37,7 +37,7 @@ export function EntryList({ entries, action }: { entries: Entry[]; action?: (e: 
       {entries.map((e) => (
         <li className="statement-row" key={e.id}>
           <span>{day(e.date)} · {e.staffName} · {e.services.join(", ")} ({e.source === "walkin" ? "walk-in" : "booking"})</span>
-          <span>Paid {pounds(e.amountPence)} · shop {pounds(e.shopPence)} · tax {pounds(e.taxPence)} · worker take-home {pounds(e.workerPence)} {action?.(e)}</span>
+          <span>Paid {pounds(e.amountPence)} · shop {pounds(e.shopPence)} · tax {pounds(e.taxPence)} · barber take-home {pounds(e.workerPence)} {action?.(e)}</span>
         </li>
       ))}
     </ul>

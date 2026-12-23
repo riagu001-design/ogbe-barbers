@@ -3,7 +3,7 @@ import { allServices } from "./services";
 
 export type Day = { on: boolean; start: string; end: string }; // "09:00"
 export type Hours = { week: Day[]; off: string[] }; // week starts on Monday; off = dates not working
-export type Settings = { taxPercent: number; shopPercent: number };
+export type Settings = { taxPercent: number };
 export type Entry = {
   id: string; created: string; staffId: string; staffName: string; date: string;
   services: string[]; amountPence: number; taxPence: number; shopPence: number; workerPence: number;
@@ -11,15 +11,15 @@ export type Entry = {
 };
 
 export const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-export const DEFAULT_SETTINGS: Settings = { taxPercent: 12, shopPercent: 30 };
+export const DEFAULT_SETTINGS: Settings = { taxPercent: 12 };
 export const blankHours = (): Hours => ({ week: DAY_NAMES.map((_, i) => ({ on: i < 6, start: i < 6 ? "09:00" : "10:00", end: i < 6 ? "20:30" : "18:30" })), off: [] });
 
 export const pounds = (pence: number) => `£${(pence / 100).toFixed(2)}`;
 export const startingPrice = (b: Booking) => allServices.filter((s) => b.services.includes(s.name)).reduce((n, s) => n + s.basePricePence, 0);
 
-// The shop takes its share of the full payment. Tax comes only out of the worker's part.
+// Every payment is three parts: one for the shop, two for the barber. Tax comes only out of the barber's two.
 export function split(amountPence: number, s: Settings) {
-  const shopPence = Math.round((amountPence * s.shopPercent) / 100);
+  const shopPence = Math.round(amountPence / 3);
   const taxPence = Math.round(((amountPence - shopPence) * s.taxPercent) / 100);
   return { amountPence, taxPence, shopPence, workerPence: amountPence - shopPence - taxPence };
 }

@@ -14,7 +14,6 @@ export default function StaffAdmin({ team, settings, entries, hours, today }: { 
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [editing, setEditing] = useState("");
   const [tax, setTax] = useState(String(settings.taxPercent));
-  const [shop, setShop] = useState(String(settings.shopPercent));
   const [busy, setBusy] = useState(false);
 
   const send = async (body: object, done: string) => {
@@ -39,7 +38,7 @@ export default function StaffAdmin({ team, settings, entries, hours, today }: { 
         <Totals entries={entries} today={today}>{(shown) => <>
           <div className="table-responsive">
             <table className="dash-table money-table">
-              <thead><tr><th>Worker</th><th>Customers paid</th><th>Shop share</th><th>Tax</th><th>Take-home</th></tr></thead>
+              <thead><tr><th>Barber</th><th>Customers paid</th><th>Shop share</th><th>Tax</th><th>Take-home</th></tr></thead>
               <tbody>{[...new Map([...team.map((p) => [p.id, p.name] as const), ...shown.map((e) => [e.staffId, e.staffName] as const)])].map(([id, name]) => {
                 const t = total(shown.filter((e) => e.staffId === id));
                 return <tr key={id}><td>{name}</td><td>{pounds(t.amountPence)}</td><td>{pounds(t.shopPence)}</td><td>{pounds(t.taxPence)}</td><td>{pounds(t.workerPence)}</td></tr>;
@@ -52,12 +51,11 @@ export default function StaffAdmin({ team, settings, entries, hours, today }: { 
       </section>
 
       <section className="booking-group">
-        <h2>Split and tax</h2>
-        <form className="admin-card walkin-form" onSubmit={(e) => { e.preventDefault(); send({ action: "settings", taxPercent: tax, shopPercent: shop }, "Saved. New payments use these figures."); }}>
-          <label className="form-group"><span className="label">Tax (% of the worker&rsquo;s share)</span><input type="number" min="0" max="100" step="0.01" required className="input-field" value={tax} onChange={(e) => setTax(e.target.value)} /></label>
-          <label className="form-group"><span className="label">Shop share (% of each payment)</span><input type="number" min="0" max="100" step="0.01" required className="input-field" value={shop} onChange={(e) => setShop(e.target.value)} /></label>
+        <h2>Tax</h2>
+        <form className="admin-card walkin-form" onSubmit={(e) => { e.preventDefault(); send({ action: "settings", taxPercent: tax }, "Saved. New payments use these figures."); }}>
+          <label className="form-group"><span className="label">Tax (% of the barber&rsquo;s share)</span><input type="number" min="0" max="100" step="0.01" required className="input-field" value={tax} onChange={(e) => setTax(e.target.value)} /></label>
           <button className="btn btn-primary" disabled={busy}>Save</button>
-          <p className="hint">The worker gets {100 - (Number(shop) || 0)}%, and tax comes out of that part only. Ask your accountant for the right tax figure. Changes apply to new payments only.</p>
+          <p className="hint">Each payment is split into three: two parts for the barber, one for the shop. Tax comes out of the barber&rsquo;s two parts only. Ask your accountant for the right tax figure. Changes apply to new payments only.</p>
         </form>
       </section>
 
