@@ -1,16 +1,19 @@
 import "server-only";
-import { createHmac, randomBytes, timingSafeEqual } from "crypto";
+import { createHmac, randomBytes, randomInt, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
 import { change, hashOf, read, Refused } from "./staff";
+import { r2 } from "./team";
 import type { Membership, Package, PointLine, PublicCustomer } from "./package-types";
 
 export const CUSTOMER_COOKIE = "ogbe_customer";
-type Customer = PublicCustomer & { salt: string; hash: string; fails: number; lockedUntil: number; created: string };
+type Customer = Omit<PublicCustomer, "number" | "since" | "photo"> & { number?: string; photo?: string; salt: string; hash: string; fails: number; lockedUntil: number; created: string };
 const PEOPLE = "customers/accounts.json", PACKAGES = "customers/packages.json";
 
 const load = async () => (await read<Customer[]>(PEOPLE, [])).data;
 const edit = (fn: (list: Customer[]) => Customer[]) => change<Customer[]>(PEOPLE, [], fn);
-const publicOf = ({ id, name, email, phone, points, membership }: Customer): PublicCustomer => ({ id, name, email, phone, points, membership });
+// Accounts made before numbers existed get one worked out from their ID.
+const numberOf = (c: Customer) => c.number ?? `OGBE-${100000 + (parseInt(c.id.slice(0, 8), 16) % 900000)}`;
+const publicOf = (c: Customer): PublicCustomer => ({ id: c.id, name: c.name, email: c.email, phone: c.phone, points: c.points, membership: c.membership, number: numberOf(c), since: c.created.slice(0, 10), photo: c.photo ?? "" });
 const patch = (id: string, fn: (c: Customer) => Customer) => edit((list) => {
   if (!list.some((c) => c.id === id)) throw new Refused("That account no longer exists. Refresh the page.");
   return list.map((c) => (c.id === id ? fn(c) : c));
@@ -41,6 +44,8 @@ export async function signUp(name: string, email: string, phone: string, passwor
     if (list.some((c) => c.email === email)) throw new Refused("There is already an account for that email. Sign in, or ask the salon to reset your password.");
     const today = customer.created.slice(0, 10);
     if (list.filter((c) => c.created.startsWith(today)).length >= 50 || list.length >= 5000) throw new Refused("We cannot open more accounts today. Please call 07501 774197.");
+    const used = new Set(list.map(numberOf));
+    do customer.number = `OGBE-${randomInt(100000, 1000000)}`; while (used.has(customer.number));
     return [...list, customer];
   });
   return session(customer);
@@ -69,7 +74,18 @@ export async function currentCustomer(): Promise<PublicCustomer | null> {
 }
 
 export const resetPassword = (id: string, password: string) => { const next = newPassword(password); return patch(id, (c) => ({ ...c, ...next })); };
-export const deleteCustomer = (id: string) => edit((list) => list.filter((c) => c.id !== id));
+// Customer photos are private: only that customer and the owner can fetch them.
+const photoKey = (id: string) => `customers/photos/${id}.jpg`;
+export const readCustomerPhoto = (id: string) => r2("GET", photoKey(id));
+export async function saveCustomerPhoto(id: string, bytes: ArrayBuffer) {
+  await r2("PUT", photoKey(id), bytes, "image/jpeg");
+  await patch(id, (c) => ({ ...c, photo: `/api/customer/photo?id=${id}&v=${Date.now()}` }));
+}
+export async function deleteCustomer(id: string) {
+  if (!(await load()).some((c) => c.id === id)) return;
+  await r2("DELETE", photoKey(id));
+  await edit((list) => list.filter((c) => c.id !== id));
+}
 export const setMembership = (id: string, membership: Membership | null) => patch(id, (c) => ({ ...c, membership }));
 
 export const addPoints = (id: string, line: PointLine) => edit((list) => list.map((c) => (c.id === id && !c.points.some((p) => p.id === line.id) ? { ...c, points: [...c.points, line] } : c)));

@@ -10,7 +10,7 @@ export default function Page() {
       <h2>What we collect</h2>
       <p>Details you give us when booking or buying: name, contact details, appointment and payment information.</p>
       <p>Online booking requests are stored with our storage provider, Cloudflare, and are removed after the first booking activity more than 90 days past the appointment date. The salon is alerted to new requests by email, sent through Resend.</p>
-      <p>If you create an account we store your name, email, telephone, a scrambled (hashed) copy of your password, your reward points and any membership. A sign-in cookie keeps you signed in for up to 14 days. You can delete your account yourself on the My account page.</p>
+      <p>If you create an account we store your name, email, telephone, a scrambled (hashed) copy of your password, your reward points, any membership, your membership number and the profile picture if you add one. Your picture is shown only to you and the salon. A sign-in cookie keeps you signed in for up to 14 days. You can delete your account yourself on the My account page.</p>
       <h2>How we use it</h2>
       <p>To manage appointments, send confirmations, process payments and run our rewards programme.</p>
       <h2>Your rights</h2>

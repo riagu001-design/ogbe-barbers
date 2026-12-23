@@ -197,3 +197,13 @@ select.input-field{appearance:auto}
 @media (min-width:1101px) and (max-width:1360px){.rd-header{gap:18px}.rd-nav{gap:16px}.rd-acts{gap:14px}.rd-header a:not(.btn){white-space:nowrap;font-size:.95rem}}
 .package-details{white-space:pre-line;color:var(--soft);margin:8px 0 16px}
 .package-price{font:400 1.8rem var(--disp);color:var(--gold-hi)}
+
+/* membership card */
+.member-card{width:min(100%,440px);aspect-ratio:1.586;container-type:inline-size;display:flex;flex-direction:column;justify-content:space-between;gap:4cqw;padding:6cqw;border:2px solid var(--gold);border-radius:14px;background:#000}
+.member-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.member-top img{width:34%;height:auto}.member-top span{color:var(--gold-hi);font-weight:600;font-size:clamp(.8rem,4cqw,1.05rem);text-align:right}
+.member-body{display:flex;align-items:center;gap:5cqw;min-width:0}.member-body>div:last-child{min-width:0}
+.member-photo{width:28cqw;height:28cqw;flex:none;border-radius:50%;border:2px solid var(--gold);object-fit:cover;display:grid;place-items:center;font:400 10cqw var(--disp);color:var(--gold)}
+.member-name{font:400 clamp(1.1rem,6.5cqw,1.7rem)/1.15 var(--disp);overflow-wrap:anywhere}
+.member-number{color:var(--gold-hi);font-weight:700;letter-spacing:.06em;font-size:clamp(1rem,5cqw,1.3rem)}
+.member-since{color:var(--soft);font-size:clamp(.8rem,3.6cqw,.95rem)}
+.photo-btn{position:relative;margin:16px 0 8px}.photo-btn input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.photo-btn:focus-within{outline:3px solid var(--gold-hi);outline-offset:3px}

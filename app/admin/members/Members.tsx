@@ -28,7 +28,7 @@ export default function Members({ customers, packages, today }: { customers: Pub
   };
 
   const q = search.trim().toLowerCase();
-  const found = customers.filter((c) => !q || `${c.name} ${c.email} ${c.phone}`.toLowerCase().includes(q))
+  const found = customers.filter((c) => !q || `${c.name} ${c.email} ${c.phone} ${c.number}`.toLowerCase().includes(q))
     .sort((a, b) => Number(b.membership?.status === "requested") - Number(a.membership?.status === "requested") || a.name.localeCompare(b.name));
   const rewards = packages.filter((p) => p.kind === "reward");
 
@@ -79,16 +79,20 @@ export default function Members({ customers, packages, today }: { customers: Pub
 
       <section className="booking-group">
         <h2>Customers ({customers.length})</h2>
-        <input className="input-field" type="search" aria-label="Search customers" placeholder="Search name, email or phone" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <input className="input-field" type="search" aria-label="Search customers" placeholder="Search name, card number, email or phone" value={search} onChange={(e) => setSearch(e.target.value)} />
         <ul className="owner-list">
           {found.slice(0, 50).map((c) => {
             const m = c.membership;
             return (
               <li className="admin-card" key={c.id}>
-                <div>
+                <div className="owner-photo">
+                  {c.photo ? <img src={c.photo} alt={`Photo of ${c.name}`} /> : <span aria-hidden="true">{c.name.charAt(0)}</span>}
+                  <div>
                   <h3>{c.name}</h3>
+                  <p><strong>{c.number}</strong></p>
                   <p>{c.phone} · {c.email}</p>
                   <p>{balance(c)} points{m ? ` · ${m.name}: ${m.status === "requested" ? "asked to join" : m.until && m.until < today ? "ended" : m.until ? `active until ${day(m.until)}` : "active"}` : ""}</p>
+                  </div>
                 </div>
                 <div className="owner-actions">
                   {m && (m.status === "requested" || (m.until && m.until < today)) && <button type="button" className="btn btn-primary" disabled={busy} onClick={() => window.confirm(`Has ${c.name} paid?`) && send({ action: "activate", id: c.id }, "Membership started.")}>Paid: start membership</button>}

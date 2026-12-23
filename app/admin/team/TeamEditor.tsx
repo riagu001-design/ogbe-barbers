@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { Member } from "@/lib/team-types";
+import { shrink } from "../../components/shrink";
 
 const blank: Member = { id: "", name: "", nickname: "", label: "BARBER", role: "Barber", specialities: "", bio: "", days: "", hours: "", photo: "", visible: true };
 
@@ -13,21 +14,6 @@ const fields: [keyof Member, string, string][] = [
   ["days", "Days they work", "Monday to Saturday"],
   ["hours", "Hours", "9am to 6pm"]
 ];
-
-// Shrinks phone photos before upload.
-async function shrink(file: File): Promise<Blob> {
-  const url = URL.createObjectURL(file);
-  const img = new Image();
-  img.src = url;
-  await img.decode();
-  const scale = Math.min(1, 1000 / Math.max(img.width, img.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(img.width * scale);
-  canvas.height = Math.round(img.height * scale);
-  canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
-  URL.revokeObjectURL(url);
-  return new Promise((ok, no) => canvas.toBlob((b) => (b ? ok(b) : no()), "image/jpeg", 0.85));
-}
 
 export default function TeamEditor({ initial, ready }: { initial: Member[]; ready: boolean }) {
   const [team, setTeam] = useState(initial);

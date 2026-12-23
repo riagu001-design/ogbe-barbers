@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { balance, PERIODS, type Package, type PublicCustomer } from "@/lib/package-types";
 import { pounds } from "@/lib/staff-types";
 import { day, post } from "../components/money";
+import MemberCard from "../components/MemberCard";
+import { shrink } from "../components/shrink";
 
 type Visit = { id: string; date: string; time: string; services: string[]; staffName: string; status: string };
 
@@ -14,6 +16,31 @@ export default function Account({ me, packages, bookings, today }: { me: PublicC
   const [form, setForm] = useState({ name: "", email: "", phone: "", password: "", website: "" });
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [photo, setPhoto] = useState<Blob | null>(null);
+  const [preview, setPreview] = useState("");
+
+  const upload = async (blob: Blob) => {
+    const body = new FormData();
+    body.append("photo", blob, "photo.jpg");
+    const res = await fetch("/api/customer/photo", { method: "POST", body }).catch(() => null);
+    return res?.ok ? "" : ((await res?.json().catch(() => null))?.error as string) ?? "Your photo did not upload. Please try again.";
+  };
+
+  const pick = async (file?: File) => {
+    if (!file) return;
+    try {
+      const blob = await shrink(file);
+      setMessage("");
+      if (!me) { setPhoto(blob); setPreview(URL.createObjectURL(blob)); return; }
+      setBusy(true);
+      const problem = await upload(blob);
+      setBusy(false);
+      setMessage(problem || "Photo saved.");
+      if (!problem) router.refresh();
+    } catch {
+      setMessage("That photo could not be opened. Try a JPG or PNG.");
+    }
+  };
 
   const field = (key: keyof typeof form, label: string, type: string, auto: string) => (
     <label className="form-group"><span className="label">{label}</span>
@@ -38,13 +65,20 @@ export default function Account({ me, packages, bookings, today }: { me: PublicC
       <form className="admin-card owner-login" onSubmit={async (e) => {
         e.preventDefault(); setBusy(true); setMessage("");
         const problem = await post("/api/customer/session", { ...form, action: mode });
-        if (!problem) return window.location.reload();
+        if (!problem) {
+          if (mode === "signup" && photo && (await upload(photo))) window.alert("Your account is ready, but the photo did not upload. Add it on the next screen.");
+          return window.location.reload();
+        }
         setMessage(problem); setBusy(false);
       }}>
         {mode === "signup" && field("name", "Full name", "text", "name")}
         {field("email", "Email address", "email", "email")}
         {mode === "signup" && field("phone", "Telephone", "tel", "tel")}
         {field("password", mode === "signup" ? "Password (8 characters or more)" : "Password", "password", mode === "signup" ? "new-password" : "current-password")}
+        {mode === "signup" && <div className="owner-photo">
+          {preview ? <img src={preview} alt="Chosen photo" /> : <span aria-hidden="true">?</span>}
+          <label className="form-group"><span className="label">Profile picture for your card (optional)</span><input type="file" accept="image/*" onChange={(e) => pick(e.target.files?.[0])} /></label>
+        </div>}
         <input type="text" name="website" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />
         {message && <p className="notice" role="alert">{message}</p>}
         <button className="btn btn-primary" disabled={busy}>{busy ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}</button>
@@ -68,6 +102,13 @@ export default function Account({ me, packages, bookings, today }: { me: PublicC
         </div>
       </div>
       {message && <p className="notice toast" role="status">{message}</p>}
+
+      <section className="booking-group">
+        <h2>Your membership card</h2>
+        <MemberCard me={me} today={today} />
+        <label className="btn photo-btn">{busy ? "Saving…" : me.photo ? "Change photo" : "Add your photo"}<input type="file" accept="image/*" disabled={busy} onChange={(e) => pick(e.target.files?.[0])} /></label>
+        <p className="hint">Show this card at the salon.</p>
+      </section>
 
       <section className="booking-group">
         <h2>Your bookings</h2>
@@ -103,7 +144,7 @@ export default function Account({ me, packages, bookings, today }: { me: PublicC
       </section>
 
       <section className="booking-group">
-        <button type="button" className="btn" disabled={busy} onClick={() => window.confirm("Delete your account, points and membership for good?") && send({ action: "delete" }, "Account deleted.")}>Delete my account</button>
+        <button type="button" className="btn" disabled={busy} onClick={() => window.confirm("Delete your account, photo, points and membership for good?") && send({ action: "delete" }, "Account deleted.")}>Delete my account</button>
       </section>
     </div>
   );
