@@ -220,3 +220,11 @@ select.input-field{appearance:auto}
 .service-row .s-info{flex:1}
 @media (max-width:760px){.s-photo{width:100%;height:auto;aspect-ratio:4/3}}
 .owner-actions .photo-btn{margin:0}
+
+/* live queue */
+.queue-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:32px;align-items:start}
+.queue-me{border:1px solid var(--gold);border-radius:6px;padding:24px;text-align:center;margin-bottom:32px;background:var(--coal)}
+.queue-me strong{display:block;font:400 4.5rem/1.1 var(--disp);color:var(--gold-hi)}.queue-me p{margin-bottom:12px}
+.queue-form{display:flex;flex-direction:column;gap:14px}
+.queue-add{margin-top:16px}.queue-add summary{list-style:none}.queue-add form{margin-top:12px}
+@media (min-width:1101px) and (max-width:1200px){.rd-header{gap:12px}.rd-nav{gap:12px}.rd-acts{gap:10px}.rd-header .btn.book{white-space:nowrap;padding:10px 12px}}

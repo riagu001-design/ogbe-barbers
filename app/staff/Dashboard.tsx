@@ -6,8 +6,9 @@ import { allServices } from "@/lib/services";
 import { startingPrice, type Entry, type Hours } from "@/lib/staff-types";
 import { day, EntryList, HoursForm, post, Totals } from "../components/money";
 import Done from "../components/Done";
+import QueuePanel from "../components/QueuePanel";
 
-export default function Dashboard({ name, today, bookings, open, entries, hours, hoursSet }: { name: string; today: string; bookings: Booking[]; open: Pick<Booking, "id" | "date" | "time" | "services" | "minutes">[]; entries: Entry[]; hours: Hours; hoursSet: boolean }) {
+export default function Dashboard({ team, meId, name, today, bookings, open, entries, hours, hoursSet }: { team: { id: string; name: string }[]; meId: string; name: string; today: string; bookings: Booking[]; open: Pick<Booking, "id" | "date" | "time" | "services" | "minutes">[]; entries: Entry[]; hours: Hours; hoursSet: boolean }) {
   const router = useRouter();
   const [message, setMessage] = useState("");
   const [service, setService] = useState("");
@@ -36,6 +37,8 @@ export default function Dashboard({ name, today, bookings, open, entries, hours,
         </div>
       </div>
       {message && <p className="notice toast" role="status">{message}</p>}
+
+      <QueuePanel team={team} meId={meId} />
 
       <section className="booking-group">
         <h2>Your bookings ({list.length})</h2>
@@ -70,7 +73,8 @@ export default function Dashboard({ name, today, bookings, open, entries, hours,
       )}
 
       <section className="booking-group">
-        <h2>Record a walk-in</h2>
+        <h2>Record a walk-in payment</h2>
+        <p className="hint">Only for someone who was not in the queue.</p>
         <form className="admin-card walkin-form" onSubmit={async (e) => { e.preventDefault(); if (await send({ action: "walkin", service, amount }, "Walk-in recorded.")) { setService(""); setAmount(""); } }}>
           <label className="form-group"><span className="label">Service</span>
             <select className="input-field" required value={service} onChange={(e) => { setService(e.target.value); const s = allServices.find((x) => x.id === e.target.value); setAmount(s ? String(s.basePricePence / 100) : ""); }}>

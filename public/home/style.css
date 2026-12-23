@@ -122,3 +122,4 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .video-sec video{display:block;margin:0 auto;width:auto;height:auto;max-width:100%;min-width:min(100%,280px);max-height:80vh;background:#000;border:3px solid var(--gold)}
 @media (max-width:760px){.cols>div:first-child{grid-column:1/-1}}
 @media (min-width:1101px) and (max-width:1360px){.top{gap:18px}.top nav{gap:16px}.acts{gap:14px}.top nav a,.acts a.d{white-space:nowrap;font-size:.95rem}}
+@media (min-width:1101px) and (max-width:1200px){header .acts{gap:10px}header .acts .btn.book{white-space:nowrap;padding:0 12px}header nav{gap:12px}}

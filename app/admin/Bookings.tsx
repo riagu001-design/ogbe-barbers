@@ -50,6 +50,7 @@ export default function Bookings({ initial, today, team }: { initial: Booking[];
         <div><h1>Bookings</h1><p>Confirm or decline each request, then tell the customer on WhatsApp or by phone.</p></div>
         <div className="dash-actions">
           <button type="button" className="btn btn-primary" onClick={() => send("GET", "", "")}>Check for new</button>
+          <a className="btn" href="/admin/queue">Live queue</a>
           <a className="btn" href="/admin/staff">Staff and earnings</a>
           <a className="btn" href="/admin/members">Members and rewards</a>
           <a className="btn" href="/admin/services">Service photos</a>
