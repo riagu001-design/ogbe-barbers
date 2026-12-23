@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { currentCustomer } from "@/lib/customers";
 import { alertOwner } from "@/lib/alert";
 import { changeBookings, getBookings } from "@/lib/bookings";
 import { clashes, slotsFor, type Booking } from "@/lib/booking-types";
@@ -61,6 +62,9 @@ export async function POST(req: Request) {
       staffId, staffName: member?.name ?? "Anyone available", date, time,
       payment: body.payment === "full" || body.payment === "salon" ? body.payment : "deposit", name, phone, email
     };
+
+    const customer = await currentCustomer().catch(() => null);
+    if (customer) booking.customerId = customer.id;
 
     await changeBookings((list) => {
       const waiting = list.filter((b) => b.status === "new");

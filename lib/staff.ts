@@ -2,6 +2,7 @@ import "server-only";
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
 import { getTeam, r2, storageReady } from "./team";
+import { addPoints, removePoints } from "./customers";
 import { changeBookings } from "./bookings";
 import { ukNow, type Booking } from "./booking-types";
 import { DEFAULT_SETTINGS, split, type Entry, type Hours, type Settings } from "./staff-types";
@@ -9,13 +10,13 @@ import { DEFAULT_SETTINGS, split, type Entry, type Hours, type Settings } from "
 export class Refused extends Error {}
 export const STAFF_COOKIE = "ogbe_staff";
 
-async function read<T>(key: string, empty: T): Promise<{ data: T; etag: string }> {
+export async function read<T>(key: string, empty: T): Promise<{ data: T; etag: string }> {
   const res = storageReady() ? await r2("GET", key) : null;
   return res ? { data: await res.json(), etag: (res.headers.get("etag") ?? "").replace(/^W\//, "") } : { data: empty, etag: "" };
 }
 
 // Saves only if nobody else saved in between.
-async function change<T>(key: string, empty: T, edit: (data: T) => T) {
+export async function change<T>(key: string, empty: T, edit: (data: T) => T) {
   for (let attempt = 0; ; attempt++) {
     const { data, etag } = await read(key, empty);
     const next = edit(data);
@@ -39,7 +40,7 @@ export const getLoginIds = async () => Object.keys((await read<Logins>(LOGINS, {
 export const saveHours = (id: string, hours: Hours) => change<Record<string, Hours>>(HOURS, {}, (all) => ({ ...all, [id]: hours }));
 export const saveSettings = (s: Settings) => change<Settings>(SETTINGS, DEFAULT_SETTINGS, () => s);
 
-const hashOf = (password: string, salt: string) => scryptSync(password, salt, 32).toString("hex");
+export const hashOf = (password: string, salt: string) => scryptSync(password, salt, 32).toString("hex");
 
 export async function setPassword(id: string, password: string) {
   await change<Logins>(LOGINS, {}, (all) => {
@@ -104,6 +105,7 @@ export async function completeBooking(bookingId: string, amountPence: number, on
   });
   const b = found!;
   await addEntry({ id: `b-${b.id}`, bookingId: b.id, source: "booking", staffId: b.staffId, staffName: b.staffName, date: b.date, services: b.services }, amountPence);
+  if (b.customerId) await addPoints(b.customerId, { id: `b-${b.id}`, date: b.date, points: Math.floor(amountPence / 100), note: b.services.join(", ") });
   await changeBookings((list) => list.map((x) => (x.id === b.id ? { ...x, status: "completed" } : x)));
 }
 
@@ -116,5 +118,6 @@ export async function removeEntry(id: string) {
     gone = list.find((e) => e.id === id);
     return list.filter((e) => e.id !== id);
   });
+  if (gone?.bookingId) await removePoints(gone.id);
   if (gone?.bookingId) await changeBookings((list) => list.map((b) => (b.id === gone!.bookingId && b.status === "completed" ? { ...b, status: "confirmed" } : b)));
 }

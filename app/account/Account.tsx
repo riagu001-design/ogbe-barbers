@@ -1,0 +1,110 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { balance, PERIODS, type Package, type PublicCustomer } from "@/lib/package-types";
+import { pounds } from "@/lib/staff-types";
+import { day, post } from "../components/money";
+
+type Visit = { id: string; date: string; time: string; services: string[]; staffName: string; status: string };
+
+export default function Account({ me, packages, bookings, today }: { me: PublicCustomer | null; packages: Package[]; bookings: Visit[]; today: string }) {
+  const router = useRouter();
+  const [mode, setMode] = useState<"signup" | "login">("signup");
+  const [form, setForm] = useState({ name: "", email: "", phone: "", password: "", website: "" });
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const field = (key: keyof typeof form, label: string, type: string, auto: string) => (
+    <label className="form-group"><span className="label">{label}</span>
+      <input className="input-field" type={type} autoComplete={auto} required minLength={key === "password" && mode === "signup" ? 8 : undefined} value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} />
+    </label>
+  );
+
+  const send = async (body: object, done: string) => {
+    setBusy(true);
+    const problem = await post("/api/customer/me", body);
+    setBusy(false);
+    setMessage(problem || done);
+    if (!problem) router.refresh();
+  };
+
+  if (!me) return (
+    <div className="dash-container">
+      <div className="dash-header"><div><h1>My account</h1><p>Save your details, see your bookings and earn reward points.</p></div></div>
+      <div className="dash-nav">
+        {([["signup", "Create account"], ["login", "Sign in"]] as const).map(([key, label]) => <button type="button" key={key} aria-pressed={mode === key} className={`dash-tab ${mode === key ? "active" : ""}`} onClick={() => { setMode(key); setMessage(""); }}>{label}</button>)}
+      </div>
+      <form className="admin-card owner-login" onSubmit={async (e) => {
+        e.preventDefault(); setBusy(true); setMessage("");
+        const problem = await post("/api/customer/session", { ...form, action: mode });
+        if (!problem) return window.location.reload();
+        setMessage(problem); setBusy(false);
+      }}>
+        {mode === "signup" && field("name", "Full name", "text", "name")}
+        {field("email", "Email address", "email", "email")}
+        {mode === "signup" && field("phone", "Telephone", "tel", "tel")}
+        {field("password", mode === "signup" ? "Password (8 characters or more)" : "Password", "password", mode === "signup" ? "new-password" : "current-password")}
+        <input type="text" name="website" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />
+        {message && <p className="notice" role="alert">{message}</p>}
+        <button className="btn btn-primary" disabled={busy}>{busy ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}</button>
+        <p className="hint">{mode === "signup" ? <>See our <a href="/privacy">Privacy Policy</a>.</> : "Forgotten your password? Call 07501 774197 and we will reset it."}</p>
+      </form>
+    </div>
+  );
+
+  const points = balance(me);
+  const plans = packages.filter((p) => p.kind === "membership");
+  const rewards = packages.filter((p) => p.kind === "reward").sort((a, b) => a.points - b.points);
+  const m = me.membership;
+
+  return (
+    <div className="dash-container">
+      <div className="dash-header">
+        <div><h1>Hello, {me.name}</h1><p>{me.email} · {me.phone}</p></div>
+        <div className="dash-actions">
+          <Link href="/book" className="btn btn-primary">Book now</Link>
+          <button type="button" className="btn" onClick={async () => { await fetch("/api/customer/session", { method: "DELETE" }); window.location.reload(); }}>Sign out</button>
+        </div>
+      </div>
+      {message && <p className="notice toast" role="status">{message}</p>}
+
+      <section className="booking-group">
+        <h2>Your bookings</h2>
+        {!bookings.length && <p>No upcoming bookings made from this account.</p>}
+        <ul>{bookings.map((b) => <li className="statement-row" key={b.id}><span>{day(b.date)}, {b.time} · {b.services.join(", ")} with {b.staffName}</span><span>{b.status === "confirmed" ? "Confirmed" : "Waiting for the salon"}</span></li>)}</ul>
+      </section>
+
+      <section className="booking-group">
+        <h2>Reward points: {points}</h2>
+        <ul>{rewards.map((r) => <li className="statement-row" key={r.id}><span><strong>{r.name}</strong> · {r.points} points</span><span>{points >= r.points ? "Ready: ask for it at the salon" : `${r.points - points} more to go`}</span></li>)}</ul>
+        {!rewards.length && <p>Rewards are coming soon. Your points are saved.</p>}
+        {me.points.length > 0 && <><h3>History</h3><ul>{[...me.points].reverse().slice(0, 10).map((p) => <li className="statement-row" key={p.id}><span>{day(p.date)} · {p.note}</span><span>{p.points > 0 ? "+" : ""}{p.points}</span></li>)}</ul></>}
+      </section>
+
+      <section className="booking-group">
+        <h2>Membership</h2>
+        {m && <div className="admin-card">
+          <h3>{m.name}</h3>
+          <p>{m.status === "requested" ? "Requested. Pay at the salon and we will start it." : m.until && m.until < today ? `Ended ${day(m.until)}. Renew at the salon.` : m.until ? `Active until ${day(m.until)}.` : "Active."}</p>
+          {m.status === "requested" && <button type="button" className="btn" disabled={busy} onClick={() => send({ action: "leave" }, "Request cancelled.")}>Cancel request</button>}
+        </div>}
+        {(!m || m.status === "requested") && <div className="values-grid">
+          {plans.filter((p) => p.id !== m?.packageId).map((p) => (
+            <div className="value-card" key={p.id}>
+              <h3>{p.name}</h3>
+              <p className="package-price">{pounds(p.pricePence)} {PERIODS[p.period]}</p>
+              <p className="package-details">{p.details}</p>
+              <button type="button" className="btn btn-primary" disabled={busy} onClick={() => send({ action: "join", packageId: p.id }, "Request sent. Pay at the salon to start it.")}>Ask to join</button>
+            </div>
+          ))}
+        </div>}
+        {!m && !plans.length && <p>Membership packages are coming soon.</p>}
+      </section>
+
+      <section className="booking-group">
+        <button type="button" className="btn" disabled={busy} onClick={() => window.confirm("Delete your account, points and membership for good?") && send({ action: "delete" }, "Account deleted.")}>Delete my account</button>
+      </section>
+    </div>
+  );
+}

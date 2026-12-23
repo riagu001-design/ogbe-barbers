@@ -51,6 +51,7 @@ export default function Bookings({ initial, today, team }: { initial: Booking[];
         <div className="dash-actions">
           <button type="button" className="btn btn-primary" onClick={() => send("GET", "", "")}>Check for new</button>
           <a className="btn" href="/admin/staff">Staff and earnings</a>
+          <a className="btn" href="/admin/members">Members and rewards</a>
           <a className="btn" href="/admin/team">Edit team</a>
           <a className="btn" href="/admin/video">Home page video</a>
         </div>

@@ -53,7 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
             <div>
               <h4>Explore</h4>
-              <p><Link href="/book">Book</Link><br /><Link href="/services">Services</Link><br /><Link href="/gift-cards">Gift Cards</Link><br /><Link href="/rewards">Rewards</Link></p>
+              <p><Link href="/book">Book</Link><br /><Link href="/services">Services</Link><br /><Link href="/gift-cards">Gift Cards</Link><br /><Link href="/rewards">Membership</Link><br /><Link href="/account">My account</Link><br /><Link href="/staff">Staff login</Link></p>
               <p><Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link> · <Link href="/cancellation">Cancellations</Link></p>
             </div>
           </div>

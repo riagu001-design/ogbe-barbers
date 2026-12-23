@@ -1,54 +1,53 @@
 import Link from "next/link";
+import { getPackages } from "@/lib/customers";
+import { pounds } from "@/lib/staff-types";
+import { PERIODS } from "@/lib/package-types";
 
-export default function RewardsPage() {
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Membership & Rewards | OGBE Barbers & Salon" };
+
+export default async function RewardsPage() {
+  const all = (await getPackages().catch(() => [])).filter((p) => p.visible);
+  const plans = all.filter((p) => p.kind === "membership");
+  const rewards = all.filter((p) => p.kind === "reward").sort((a, b) => a.points - b.points);
   return (
     <div className="content-page-container">
       <div className="section-header">
-        <span className="badge">OGBE REWARDS</span>
-        <h1>Loyalty &amp; Client Privileges</h1>
-        <p>Earn points with every appointment, unlock exclusive discounts, and celebrate birthdays in style.</p>
+        <span className="badge">OGBE MEMBERS</span>
+        <h1>Membership &amp; Rewards</h1>
+        <p>Create a free account and earn 1 point for every £1 of a booking you make while signed in.</p>
       </div>
+      <div className="actions"><Link href="/account" className="btn btn-primary">Create an account or sign in</Link></div>
 
-      <p className="notice">Rewards are not running yet. The card below is an example.</p>
-      <div className="rewards-card-preview">
-        <div className="digital-pass">
-          <div className="pass-header">
-            <span className="pass-logo">OGBE VIP REWARDS</span>
-            <span className="pass-status">TIER: GOLD PATRON</span>
-          </div>
-          <div className="pass-body">
-            <h3>Sample client</h3>
-            <p>Member ID: #OGBE-0000</p>
-            <div className="pass-points">
-              <span>Points Balance</span>
-              <strong>420 PTS</strong>
+      <section className="booking-group">
+        <h2>Membership packages</h2>
+        {!plans.length && <p>Our membership packages are coming soon. Ask in the salon.</p>}
+        <div className="values-grid">
+          {plans.map((p) => (
+            <div className="value-card" key={p.id}>
+              <h3>{p.name}</h3>
+              <p className="package-price">{pounds(p.pricePence)} {PERIODS[p.period]}</p>
+              <p className="package-details">{p.details}</p>
+              <Link href="/account" className="btn btn-primary">Ask to join</Link>
             </div>
-          </div>
-          <div className="pass-footer">
-            <span>Redeemable Value: £21.00</span>
-            <span>14–16 Bridge St, Walsall</span>
-          </div>
+          ))}
         </div>
-      </div>
+        {plans.length > 0 && <p className="hint">You pay at the salon. Your membership starts once the salon confirms it.</p>}
+      </section>
 
-      <div className="values-grid">
-        <div className="value-card">
-          <h3>Earn 10 Points per £1</h3>
-          <p>Points automatically accrue on your account ledger after every completed haircut, braid or loc appointment.</p>
+      <section className="booking-group">
+        <h2>Rewards</h2>
+        {!rewards.length && <p>Our rewards are coming soon. Points you earn are saved to your account.</p>}
+        <div className="values-grid">
+          {rewards.map((p) => (
+            <div className="value-card" key={p.id}>
+              <h3>{p.name}</h3>
+              <p className="package-price">{p.points} points</p>
+              <p className="package-details">{p.details}</p>
+            </div>
+          ))}
         </div>
-        <div className="value-card">
-          <h3>Birthday Celebration</h3>
-          <p>Receive an exclusive 20% discount code during your birthday month to keep your image sharp for celebrations.</p>
-        </div>
-        <div className="value-card">
-          <h3>Refer a Friend</h3>
-          <p>Gift your friend £5 off their first service, and receive 100 bonus loyalty points when their appointment completes.</p>
-        </div>
-      </div>
-
-      <div className="actions">
-        <Link href="/book" className="btn btn-primary">Book to Earn Points</Link>
-      </div>
+      </section>
     </div>
   );
 }

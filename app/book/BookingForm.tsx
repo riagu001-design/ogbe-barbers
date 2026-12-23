@@ -5,7 +5,7 @@ import { calculateDepositPence, ServiceItem } from "@/lib/deposit";
 import { allServices } from "@/lib/services";
 import { addDays, slotsFor, ukNow } from "@/lib/booking-types";
 
-export default function BookingForm({ staff }: { staff: { id: string; name: string; role: string }[] }) {
+export default function BookingForm({ me, staff }: { me: { name: string; phone: string; email: string } | null; staff: { id: string; name: string; role: string }[] }) {
   const staffList = [{ id: "any", name: "Any Available Professional", role: "Whoever is free" }, ...staff];
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [selectedServices, setSelectedServices] = useState<ServiceItem[]>([]);
@@ -13,9 +13,9 @@ export default function BookingForm({ staff }: { staff: { id: string; name: stri
   const [selectedDate, setSelectedDate] = useState<string>("");
   const [selectedTime, setSelectedTime] = useState<string>("");
   const [paymentOption, setPaymentOption] = useState<"deposit" | "full" | "salon">("deposit");
-  const [customerName, setCustomerName] = useState<string>("");
-  const [customerPhone, setCustomerPhone] = useState<string>("");
-  const [customerEmail, setCustomerEmail] = useState<string>("");
+  const [customerName, setCustomerName] = useState<string>(me?.name ?? "");
+  const [customerPhone, setCustomerPhone] = useState<string>(me?.phone ?? "");
+  const [customerEmail, setCustomerEmail] = useState<string>(me?.email ?? "");
   const [reference, setReference] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
@@ -193,6 +193,7 @@ export default function BookingForm({ staff }: { staff: { id: string; name: stri
           {step === 3 && (
             <div>
               <h2>Step 3: Contact &amp; Payment Method</h2>
+              <p className="hint">{me ? "You are signed in, so this booking will earn reward points." : <><a href="/account">Sign in or create an account</a> first to earn reward points.</>}</p>
               <div className="booking-summary-box">
                 <h3>Booking Summary</h3>
                 <p><strong>Selected Services:</strong> {selectedServices.map((s) => s.name).join(", ")}</p>

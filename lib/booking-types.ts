@@ -3,7 +3,7 @@ export type Booking = {
   id: string; created: string; status: Status;
   services: string[]; minutes: number; depositPence: number;
   staffId: string; staffName: string; date: string; time: string;
-  payment: "deposit" | "full" | "salon"; name: string; phone: string; email: string;
+  payment: "deposit" | "full" | "salon"; customerId?: string; name: string; phone: string; email: string;
 };
 
 export const SLOTS = ["10:00 AM", "11:00 AM", "12:30 PM", "2:00 PM", "3:30 PM", "5:00 PM", "6:30 PM", "7:30 PM"];
