@@ -7,7 +7,7 @@ import { startingPrice, type Entry, type Hours } from "@/lib/staff-types";
 import { day, EntryList, HoursForm, post, Totals } from "../components/money";
 import Done from "../components/Done";
 
-export default function Dashboard({ name, today, bookings, entries, hours, hoursSet }: { name: string; today: string; bookings: Booking[]; entries: Entry[]; hours: Hours; hoursSet: boolean }) {
+export default function Dashboard({ name, today, bookings, open, entries, hours, hoursSet }: { name: string; today: string; bookings: Booking[]; open: Pick<Booking, "id" | "date" | "time" | "services" | "minutes">[]; entries: Entry[]; hours: Hours; hoursSet: boolean }) {
   const router = useRouter();
   const [message, setMessage] = useState("");
   const [service, setService] = useState("");
@@ -23,6 +23,8 @@ export default function Dashboard({ name, today, bookings, entries, hours, hours
     return !problem;
   };
   const list = [...bookings].sort((a, b) => a.date.localeCompare(b.date) || toMinutes(a.time) - toMinutes(b.time));
+
+  const unassigned = [...open].sort((a, b) => a.date.localeCompare(b.date) || toMinutes(a.time) - toMinutes(b.time));
 
   return (
     <div className="dash-container">
@@ -52,6 +54,20 @@ export default function Dashboard({ name, today, bookings, entries, hours, hours
           ))}
         </ul>
       </section>
+
+      {unassigned.length > 0 && (
+        <section className="booking-group">
+          <h2>Anyone available ({unassigned.length})</h2>
+          <p>These customers did not choose a person. Ask the owner if you can take one.</p>
+          <ul className="owner-list">
+            {unassigned.map((b) => (
+              <li key={b.id} className="admin-card">
+                <div><h3>{day(b.date)}, {b.time}</h3><p>{b.services.join(", ")} ({b.minutes} mins)</p></div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="booking-group">
         <h2>Record a walk-in</h2>

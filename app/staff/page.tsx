@@ -16,7 +16,11 @@ export default async function StaffPage() {
     return <StaffLogin people={(await getTeam()).filter((m) => ids.includes(m.id)).map((m) => ({ id: m.id, name: m.name }))} />;
   }
   const [bookings, entries, hours] = await Promise.all([getBookings(), getEntries(), getHours()]);
-  return <Dashboard name={me.name} today={ukNow().date}
+  const today = ukNow().date;
+  // No customer details here: these bookings are not this person's yet.
+  const open = bookings.filter((b) => b.staffId === "any" && b.date >= today && (b.status === "new" || b.status === "confirmed"))
+    .map(({ id, date, time, services, minutes }) => ({ id, date, time, services, minutes }));
+  return <Dashboard name={me.name} today={today} open={open}
     bookings={bookings.filter((b) => b.staffId === me.id && (b.status === "new" || b.status === "confirmed"))}
     entries={entries.filter((e) => e.staffId === me.id).map((e) => ({ ...e, shopPence: 0 }))} hours={hours[me.id] ?? blankHours()} hoursSet={Boolean(hours[me.id])} />;
 }
