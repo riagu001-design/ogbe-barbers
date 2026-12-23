@@ -281,3 +281,4 @@ select.input-field{appearance:auto}
 .q-cards{grid-template-columns:minmax(0,1fr)}.q-acts,.q-acts .done-form{min-width:0}.q-acts .done-form .btn{padding:10px 16px}
 .q-acts .done-form label{grid-template-columns:minmax(0,1fr)}
 .q-acts .done-form label input.input-field{width:100%;min-width:0;max-width:100%}
+.q-pick{grid-template-columns:repeat(auto-fill,minmax(116px,1fr))}.q-pick .q-face{width:88px;height:88px;font-size:2rem}
