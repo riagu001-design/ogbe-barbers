@@ -61,7 +61,7 @@ export default function VideoEditor({ initial }: { initial: Video | null }) {
       </div>
       {message && <p className="notice" role="status">{message}</p>}
       <form className="admin-card" onSubmit={(e) => { e.preventDefault(); save(); }}>
-        {video && <video key={video.key} className="owner-video" src={`/api/video/file?v=${encodeURIComponent(video.key)}`} controls playsInline preload="metadata" />}
+        {video && <video key={video.key} className="owner-video" src={`/api/video/file?v=${encodeURIComponent(video.key)}#t=0.1`} controls playsInline preload="metadata" />}
         <label className="form-group">
           <span className="label">{video ? "Replace the video" : "Choose your video"} (MP4 works best, up to 200 MB)</span>
           <input type="file" accept="video/mp4,video/quicktime,video/webm" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />

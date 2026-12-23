@@ -5,5 +5,5 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   const video = await getVideo().catch(() => null);
-  return NextResponse.json(video && { title: video.title, url: `/api/video/file?v=${encodeURIComponent(video.key)}` });
+  return NextResponse.json(video && { title: video.title, url: `/api/video/file?v=${encodeURIComponent(video.key)}#t=0.1` });
 }
