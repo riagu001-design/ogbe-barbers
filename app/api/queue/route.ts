@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { changeQueue, estimate, getQueue, isOpen } from "@/lib/queue";
 import { addTicket } from "@/lib/queue-add";
-import type { PublicQueue } from "@/lib/queue-types";
+import type { PublicQueue, Ticket } from "@/lib/queue-types";
 import { caught, fail } from "@/lib/respond";
 import { storageReady } from "@/lib/team";
 
@@ -14,11 +14,12 @@ export async function GET(req: Request) {
   try {
     const q = new URL(req.url).searchParams;
     const items = await getQueue();
-    const { waits, booked } = await estimate(items);
+    // A stand-in half-hour visit shows how long someone joining now would wait.
+    const { waits, booked } = await estimate([...items, { id: "next", want: "any", minutes: 30, status: "waiting" } as Ticket]);
     const waiting = items.filter((t) => t.status === "waiting");
     const mine = items.find((t) => t.id === q.get("id") && t.key === q.get("key"));
     const view: PublicQueue = {
-      open: isOpen(), booked,
+      open: isOpen(), nextWait: waits.get("next") ?? null, booked,
       serving: items.filter((t) => t.status === "serving").map((t) => ({ no: t.no, name: first(t.name), barberName: t.barberName })),
       waiting: waiting.map((t) => ({ no: t.no, name: first(t.name), wait: waits.get(t.id) ?? null })),
       me: mine ? { no: mine.no, status: mine.status, ahead: Math.max(0, waiting.indexOf(mine)), wait: waits.get(mine.id) ?? null, barberName: mine.barberName } : null

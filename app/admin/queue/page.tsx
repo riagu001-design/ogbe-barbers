@@ -5,7 +5,7 @@ import QueuePanel from "../../components/QueuePanel";
 export const dynamic = "force-dynamic";
 
 export default async function AdminQueue() {
-  const team = (await getTeam()).map((m) => ({ id: m.id, name: m.name }));
+  const team = (await getTeam()).map((m) => ({ id: m.id, name: m.name, photo: m.photo }));
   return (
     <div className="dash-container">
       <div className="dash-header">

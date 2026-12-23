@@ -2,11 +2,11 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { waitText, type PublicQueue } from "@/lib/queue-types";
-import QueueFields, { emptyJoin } from "../components/QueueFields";
+import QueueFields, { emptyJoin, type Chair } from "../components/QueueFields";
 
 const STORE = "ogbe-queue-ticket";
 
-export default function LiveQueue({ team }: { team: { id: string; name: string }[] }) {
+export default function LiveQueue({ team }: { team: Chair[] }) {
   const [queue, setQueue] = useState<PublicQueue | null>(null);
   const [form, setForm] = useState(emptyJoin);
   const [message, setMessage] = useState("");
@@ -22,42 +22,56 @@ export default function LiveQueue({ team }: { team: { id: string; name: string }
   const me = queue?.me && (queue.me.status === "waiting" || queue.me.status === "serving") ? queue.me : null;
 
   return (
-    <div className="content-page-container">
-      <div className="section-header">
-        <span className="badge">WALK-INS</span>
-        <h1>Live queue</h1>
-        <p>See who is waiting and join from your phone. This page updates by itself.</p>
-      </div>
+    <div className="content-page-container q-page">
+      <header className="q-hero">
+        <p className={`q-live ${queue?.open ? "on" : ""}`}>{!queue ? "Connecting" : queue.open ? "Live now" : "Closed for now"}</p>
+        <h1>The Queue</h1>
+        <p>Join from your phone and arrive as your chair comes free.</p>
+      </header>
+
+      {queue?.open && (
+        <dl className="q-stats">
+          <div><dt>Waiting</dt><dd>{queue.waiting.length}</dd></div>
+          <div><dt>In the chair</dt><dd>{queue.serving.length}</dd></div>
+          <div><dt>Wait if you join now</dt><dd className="words">{waitText(queue.nextWait)}</dd></div>
+        </dl>
+      )}
 
       {me && (
-        <div className="queue-me" role="status">
-          <p>Your number</p>
+        <div className="q-ticket" role="status">
+          <p className="q-brand">OGBE Barbers &amp; Salon</p>
+          <p className="q-label">Your number</p>
           <strong>{me.no}</strong>
           <h2>{me.status === "serving" ? `It is your turn with ${me.barberName}` : waitText(me.wait)}</h2>
-          {me.status === "waiting" && <>
+          <ol className="q-steps">
+            <li className="done">Joined</li>
+            <li className={me.status === "serving" || me.ahead === 0 ? "done" : ""}>Next up</li>
+            <li className={me.status === "serving" ? "done" : ""}>In the chair</li>
+          </ol>
+          {me.status === "waiting" && <div className="q-tear">
             <p>{me.ahead === 0 ? "You are first in line." : `${me.ahead} ahead of you.`} Times are estimates, so please stay close.</p>
             <button type="button" className="btn" onClick={async () => { if (!window.confirm("Leave the queue?")) return; await fetch(`/api/queue${ticket()}`, { method: "DELETE" }); localStorage.removeItem(STORE); load(); }}>Leave the queue</button>
-          </>}
+          </div>}
         </div>
       )}
 
-      {!queue ? <p>Loading the queue…</p> : (
-        <div className="queue-grid">
-          <section className="booking-group">
+      {!queue ? <p className="q-empty">Loading the queue…</p> : (
+        <div className="q-grid">
+          <section className="q-panel">
             <h2>In the chair</h2>
-            {!queue.serving.length && <p>Nobody from the queue right now.</p>}
-            <ul>{queue.serving.map((t) => <li className="statement-row" key={t.no}><span><strong>{t.no}</strong> {t.name}</span><span>with {t.barberName}</span></li>)}</ul>
-            <h2>Waiting ({queue.waiting.length})</h2>
-            {!queue.waiting.length && <p>No one is waiting.</p>}
-            <ul>{queue.waiting.map((t) => <li className="statement-row" key={t.no}><span><strong>{t.no}</strong> {t.name}</span><span>{waitText(t.wait)}</span></li>)}</ul>
-            {queue.booked.length > 0 && <><h3>Booked later today</h3><ul>{queue.booked.map((b, i) => <li className="statement-row" key={i}><span>{b.time}</span><span>{b.staffName}</span></li>)}</ul></>}
+            {!queue.serving.length && <p className="q-empty">No one from the queue right now.</p>}
+            <ul className="q-list">{queue.serving.map((t) => <li className="now" key={t.no}><span className="q-no">{t.no}</span><strong>{t.name}</strong><span className="q-when">with {t.barberName}</span></li>)}</ul>
+            <h2>Waiting</h2>
+            {!queue.waiting.length && <p className="q-empty">No one is waiting.</p>}
+            <ul className="q-list">{queue.waiting.map((t) => <li key={t.no}><span className="q-no">{t.no}</span><strong>{t.name}</strong><span className="q-when">{waitText(t.wait)}</span></li>)}</ul>
+            {queue.booked.length > 0 && <><h2>Booked later today</h2><ul className="q-list booked">{queue.booked.map((b, i) => <li key={i}><strong>{b.time}</strong><span className="q-when">{b.staffName}</span></li>)}</ul></>}
           </section>
 
           {!me && (
-            <section className="booking-group">
+            <section className="q-panel framed">
               <h2>Join the queue</h2>
-              {!queue.open ? <p className="notice">The queue opens with the salon: Monday to Saturday 9:00 AM to 8:30 PM, Sunday 10:00 AM to 6:30 PM. <Link href="/book">Book a time instead</Link>.</p> : (
-                <form className="admin-card queue-form" onSubmit={async (e) => {
+              {!queue.open ? <p className="q-empty">The queue opens with the salon: Monday to Saturday 9:00 AM to 8:30 PM, Sunday 10:00 AM to 6:30 PM. <Link href="/book">Book a time instead</Link>.</p> : (
+                <form className="queue-form" onSubmit={async (e) => {
                   e.preventDefault(); setBusy(true); setMessage("");
                   const res = await fetch("/api/queue", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) }).catch(() => null);
                   const data = await res?.json().catch(() => null);

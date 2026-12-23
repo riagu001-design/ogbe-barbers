@@ -7,8 +7,9 @@ import { startingPrice, type Entry, type Hours } from "@/lib/staff-types";
 import { day, EntryList, HoursForm, post, Totals } from "../components/money";
 import Done from "../components/Done";
 import QueuePanel from "../components/QueuePanel";
+import type { Chair } from "../components/QueueFields";
 
-export default function Dashboard({ team, meId, name, today, bookings, open, entries, hours, hoursSet }: { team: { id: string; name: string }[]; meId: string; name: string; today: string; bookings: Booking[]; open: Pick<Booking, "id" | "date" | "time" | "services" | "minutes">[]; entries: Entry[]; hours: Hours; hoursSet: boolean }) {
+export default function Dashboard({ team, meId, name, today, bookings, open, entries, hours, hoursSet }: { team: Chair[]; meId: string; name: string; today: string; bookings: Booking[]; open: Pick<Booking, "id" | "date" | "time" | "services" | "minutes">[]; entries: Entry[]; hours: Hours; hoursSet: boolean }) {
   const router = useRouter();
   const [message, setMessage] = useState("");
   const [service, setService] = useState("");

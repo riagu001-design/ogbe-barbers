@@ -4,6 +4,7 @@ export type Ticket = {
 };
 export type PublicQueue = {
   open: boolean;
+  nextWait: number | null;
   serving: { no: number; name: string; barberName: string }[];
   waiting: { no: number; name: string; wait: number | null }[];
   booked: { time: string; staffName: string }[];

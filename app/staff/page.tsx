@@ -20,7 +20,7 @@ export default async function StaffPage() {
   // No customer details here: these bookings are not this person's yet.
   const open = bookings.filter((b) => b.staffId === "any" && b.date >= today && (b.status === "new" || b.status === "confirmed"))
     .map(({ id, date, time, services, minutes }) => ({ id, date, time, services, minutes }));
-  return <Dashboard team={(await getTeam()).map((m) => ({ id: m.id, name: m.name }))} meId={me.id} name={me.name} today={today} open={open}
+  return <Dashboard team={(await getTeam()).map((m) => ({ id: m.id, name: m.name, photo: m.photo }))} meId={me.id} name={me.name} today={today} open={open}
     bookings={bookings.filter((b) => b.staffId === me.id && (b.status === "new" || b.status === "confirmed"))}
     entries={entries.filter((e) => e.staffId === me.id).map((e) => ({ ...e, shopPence: 0 }))} hours={hours[me.id] ?? blankHours()} hoursSet={Boolean(hours[me.id])} />;
 }
