@@ -138,11 +138,16 @@ export default function GiftCardsPage() {
 
           <div className="gift-card-preview-card">
             <div className="voucher">
-              <div className="voucher-top">
-                <img src="/home/img/word.webp" alt="OGBE Barbers & Salon" />
-                <img src="/home/img/emblem.webp" alt="" />
+              <img className="voucher-photo" src="/home/img/hero.webp" alt="Two OGBE barbers at work in the Walsall salon" width="1430" height="805" />
+              <img className="voucher-seal" src="/home/img/emblem.webp" alt="" width="455" height="457" />
+              <div className="voucher-band">
+                <div className="voucher-who">
+                  <span className="voucher-brand">OGBE Barbers &amp; Salon</span>
+                  <span className="voucher-title">Gift Card</span>
+                  <span className="voucher-to">{recipientName ? `For ${recipientName}` : "For someone special"}</span>
+                </div>
+                <strong>£{Math.round(finalAmount)}</strong>
               </div>
-              <div className="voucher-bottom"><span>Gift card</span><strong>£{Math.round(finalAmount)}</strong></div>
             </div>
             <div className="gift-details-meta">
               <p>To: {recipientName || "your recipient"}. From: {senderName || "you"}.</p>

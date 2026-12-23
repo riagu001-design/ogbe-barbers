@@ -109,10 +109,16 @@ main{min-height:60vh}
 /* gift cards */
 .gift-card-layout{display:grid;grid-template-columns:1.1fr .9fr;gap:var(--pad);align-items:start}
 .gift-card-preview-card{position:sticky;top:100px}
-.voucher{aspect-ratio:1.6;background:#000;border:2px solid var(--gold);border-radius:10px;padding:clamp(16px,2.4vw,32px);display:flex;flex-direction:column;justify-content:space-between}
-.voucher-top,.voucher-bottom{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.voucher-bottom{align-items:flex-end}
-.voucher-top img:first-child{width:46%}.voucher-top img:last-child{width:22%}
-.voucher strong{font:400 clamp(2.4rem,4.5vw,4rem)/1 var(--disp);color:var(--gold)}
+.voucher{position:relative;width:100%;aspect-ratio:1.586;container-type:inline-size;border-radius:14px;overflow:hidden;background:#0d0c09;box-shadow:0 0 0 1px var(--gold),0 18px 40px rgba(0,0,0,.6)}
+.voucher::after{content:"";position:absolute;inset:2.4cqw;border:1px solid var(--gold);border-radius:8px;pointer-events:none}
+.voucher-photo{position:absolute;top:0;left:0;width:100%;height:65%;object-fit:cover;object-position:50% 38%}
+.voucher-band{position:absolute;left:0;right:0;bottom:0;height:35%;display:flex;align-items:center;justify-content:space-between;gap:3cqw;padding:1cqw 6.5cqw 2.4cqw;border-top:1px solid var(--gold)}
+.voucher-seal{position:absolute;top:5cqw;right:5cqw;width:13cqw;height:auto;border-radius:50%;background:#0d0c09;padding:.6cqw;z-index:1}
+.voucher-who{display:flex;flex-direction:column;min-width:0;line-height:1.3}
+.voucher-brand{font-size:max(9px,2.3cqw);letter-spacing:.18em;text-transform:uppercase;color:var(--soft)}
+.voucher-title{font:400 6.4cqw/1.2 var(--disp);letter-spacing:.12em;text-transform:uppercase;color:var(--gold-hi)}
+.voucher-to{font-size:max(11px,3cqw);color:var(--ivory);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.voucher strong{flex:none;font:400 11cqw/1 var(--disp);color:var(--gold-hi)}
 .gift-details-meta{margin-top:20px;color:var(--soft)}
 
 /* shop */
