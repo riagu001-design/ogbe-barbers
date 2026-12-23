@@ -6,11 +6,20 @@ const DATA = "team/team.json";
 
 export const storageReady = () => Boolean(process.env.R2_ACCOUNT_ID && process.env.R2_ACCESS_KEY_ID && process.env.R2_SECRET_ACCESS_KEY);
 
+const s3 = () => new AwsClient({ accessKeyId: process.env.R2_ACCESS_KEY_ID!.trim(), secretAccessKey: process.env.R2_SECRET_ACCESS_KEY!.trim(), service: "s3", region: "auto" });
+const address = (key: string) => `${process.env.R2_ENDPOINT || `https://${process.env.R2_ACCOUNT_ID!.trim()}.r2.cloudflarestorage.com`}/${(process.env.R2_BUCKET || "ogbe-team").trim()}/${key}`;
+
+// A temporary direct link, so large files skip the website's upload size limit.
+export async function presign(method: "GET" | "PUT", key: string, seconds: number, type?: string) {
+  const url = `${address(key)}?X-Amz-Expires=${seconds}`;
+  const signed = await s3().sign(url, { method, headers: type ? { "Content-Type": type } : undefined, aws: { signQuery: true, allHeaders: true } });
+  return signed.url;
+}
+
 // Private Cloudflare R2 bucket, reached through its S3-compatible address.
-async function r2(method: "GET" | "PUT" | "DELETE", key: string, body?: BodyInit, type?: string) {
-  const client = new AwsClient({ accessKeyId: process.env.R2_ACCESS_KEY_ID!.trim(), secretAccessKey: process.env.R2_SECRET_ACCESS_KEY!.trim(), service: "s3", region: "auto" });
-  const base = process.env.R2_ENDPOINT || `https://${process.env.R2_ACCOUNT_ID!.trim()}.r2.cloudflarestorage.com`;
-  const url = `${base}/${(process.env.R2_BUCKET || "ogbe-team").trim()}/${key}`;
+export async function r2(method: "GET" | "PUT" | "DELETE", key: string, body?: BodyInit, type?: string) {
+  const client = s3();
+  const url = address(key);
   const signed = await client.sign(url, { method, body, headers: type ? { "Content-Type": type } : undefined });
   // Send the original body, not the signed Request: that one goes out as a stream with no length, which R2 rejects (411).
   const res = await fetch(signed.url, { method, body, cache: "no-store", headers: signed.headers });

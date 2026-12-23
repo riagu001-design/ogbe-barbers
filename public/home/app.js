@@ -26,3 +26,6 @@ $('#mapbtn').onclick=()=>{const f=document.createElement('iframe');f.title='Map 
 // Same cookie choice key as the rest of the site
 (()=>{const c=$('.cookie');let v;try{v=localStorage.getItem('ogbe-cookie-choice')}catch{}
 if(!v)c.hidden=false;c.onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;try{localStorage.setItem('ogbe-cookie-choice',b.dataset.c)}catch{}c.hidden=true}})();
+
+// Owner's video: the section stays hidden until one has been uploaded at /admin/video
+fetch('/api/video').then(r=>r.json()).then(v=>{if(!v)return;const s=$('#video'),h=s.querySelector('h2');h.textContent=v.title;h.hidden=!v.title;s.querySelector('video').src=v.url;s.hidden=false;if(location.hash==='#video')s.scrollIntoView()}).catch(()=>{});

@@ -177,3 +177,4 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 #member-form{display:flex;flex-direction:column;gap:20px;scroll-margin-top:90px}#member-form h2{margin:0}
 .owner-check{display:flex;gap:10px;align-items:center;min-height:44px}.owner-check input{width:22px;height:22px;accent-color:var(--gold)}
 .owner-actions{display:flex;flex-wrap:wrap;gap:8px}
+.owner-video{width:100%;max-height:60vh;background:#000;margin-bottom:20px}
