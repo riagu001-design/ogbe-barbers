@@ -3,10 +3,10 @@ import { createHmac, randomBytes, randomInt, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
 import { change, hashOf, read, Refused } from "./staff";
 import { r2 } from "./team";
-import type { Membership, Package, PointLine, PublicCustomer } from "./package-types";
+import { REFERRAL_POINTS, type Membership, type Package, type PointLine, type PublicCustomer } from "./package-types";
 
 export const CUSTOMER_COOKIE = "ogbe_customer";
-type Customer = Omit<PublicCustomer, "number" | "since" | "photo"> & { number?: string; photo?: string; salt: string; hash: string; fails: number; lockedUntil: number; created: string };
+type Customer = Omit<PublicCustomer, "number" | "since" | "photo"> & { number?: string; photo?: string; referredBy?: string; salt: string; hash: string; fails: number; lockedUntil: number; created: string };
 const PEOPLE = "customers/accounts.json", PACKAGES = "customers/packages.json";
 
 const load = async () => (await read<Customer[]>(PEOPLE, [])).data;
@@ -34,7 +34,7 @@ const newPassword = (password: string) => {
   return { salt, hash: hashOf(password, salt), fails: 0, lockedUntil: 0 };
 };
 
-export async function signUp(name: string, email: string, phone: string, password: string) {
+export async function signUp(name: string, email: string, phone: string, password: string, friend = "") {
   if (!process.env.ADMIN_PASSWORD) throw new Refused("Accounts are not available yet.");
   if (name.length < 2) throw new Refused("Please enter your name.");
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Refused("Please enter a valid email address.");
@@ -44,6 +44,10 @@ export async function signUp(name: string, email: string, phone: string, passwor
     if (list.some((c) => c.email === email)) throw new Refused("There is already an account for that email. Sign in, or ask the salon to reset your password.");
     const today = customer.created.slice(0, 10);
     if (list.filter((c) => c.created.startsWith(today)).length >= 50 || list.length >= 5000) throw new Refused("We cannot open more accounts today. Please call 07501 774197.");
+    if (friend) {
+      customer.referredBy = list.find((c) => numberOf(c) === friend.toUpperCase())?.id;
+      if (!customer.referredBy) throw new Refused("We could not find that friend's member number. Check it or leave it empty.");
+    }
     const used = new Set(list.map(numberOf));
     do customer.number = `OGBE-${randomInt(100000, 1000000)}`; while (used.has(customer.number));
     return [...list, customer];
@@ -88,8 +92,16 @@ export async function deleteCustomer(id: string) {
 }
 export const setMembership = (id: string, membership: Membership | null) => patch(id, (c) => ({ ...c, membership }));
 
-export const addPoints = (id: string, line: PointLine) => edit((list) => list.map((c) => (c.id === id && !c.points.some((p) => p.id === line.id) ? { ...c, points: [...c.points, line] } : c)));
-export const removePoints = (lineId: string) => edit((list) => list.map((c) => ({ ...c, points: c.points.filter((p) => p.id !== lineId) })));
+// A referred customer's first paid booking also earns bonus points for them and for the friend who sent them.
+export const addPoints = (id: string, line: PointLine) => edit((list) => {
+  const me = list.find((c) => c.id === id);
+  if (!me || me.points.some((p) => p.id === line.id)) return list;
+  const friend = line.id.startsWith("b-") && !me.points.some((p) => p.id.startsWith("ref-")) ? list.find((c) => c.id === me.referredBy) : undefined;
+  const bonus = (note: string): PointLine => ({ id: `ref-${line.id}`, date: line.date, points: REFERRAL_POINTS, note });
+  return list.map((c) => c.id === id ? { ...c, points: [...c.points, line, ...(friend ? [bonus("Welcome bonus: a friend referred you")] : [])] }
+    : friend && c.id === friend.id ? { ...c, points: [...c.points, bonus("Referral bonus: your friend visited")] } : c);
+});
+export const removePoints = (lineId: string) => edit((list) => list.map((c) => ({ ...c, points: c.points.filter((p) => p.id !== lineId && p.id !== `ref-${lineId}`) })));
 export const redeem = (id: string, reward: Package, date: string) => patch(id, (c) => {
   if (c.points.reduce((n, p) => n + p.points, 0) < reward.points) throw new Refused("Not enough points for that reward.");
   return { ...c, points: [...c.points, { id: `r-${randomBytes(6).toString("hex")}`, date, points: -reward.points, note: `Claimed: ${reward.name}` }] };

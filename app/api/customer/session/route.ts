@@ -9,7 +9,7 @@ export async function POST(req: Request) {
   try {
     const email = text("email", 120).toLowerCase();
     const password = String(body.password ?? "").slice(0, 101);
-    const token = body.action === "signup" ? await signUp(text("name", 80), email, text("phone", 20), password) : await signIn(email, password);
+    const token = body.action === "signup" ? await signUp(text("name", 80), email, text("phone", 20), password, text("friend", 20)) : await signIn(email, password);
     if (!token) {
       await new Promise((r) => setTimeout(r, 1000));
       return fail("That email or password is not right.", 401);

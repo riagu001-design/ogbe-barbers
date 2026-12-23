@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getPackages } from "@/lib/customers";
 import { pounds } from "@/lib/staff-types";
-import { PERIODS } from "@/lib/package-types";
+import { PERIODS, REFERRAL_POINTS } from "@/lib/package-types";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Membership & Rewards | OGBE Barbers & Salon" };
@@ -33,6 +33,11 @@ export default async function RewardsPage() {
           ))}
         </div>
         {plans.length > 0 && <p className="hint">You pay at the salon. Your membership starts once the salon confirms it.</p>}
+      </section>
+
+      <section className="booking-group">
+        <h2>Refer a friend</h2>
+        <p>Share your invite link from <Link href="/account">My account</Link>. When your friend joins and has their first paid visit, booked online while signed in, you each get {REFERRAL_POINTS} bonus points.</p>
       </section>
 
       <section className="booking-group">

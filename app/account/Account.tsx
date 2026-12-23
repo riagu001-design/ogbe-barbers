@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { balance, PERIODS, type Package, type PublicCustomer } from "@/lib/package-types";
+import { balance, PERIODS, REFERRAL_POINTS, type Package, type PublicCustomer } from "@/lib/package-types";
 import { pounds } from "@/lib/staff-types";
 import { day, post } from "../components/money";
 import MemberCard from "../components/MemberCard";
@@ -13,11 +13,17 @@ type Visit = { id: string; date: string; time: string; services: string[]; staff
 export default function Account({ me, packages, bookings, today }: { me: PublicCustomer | null; packages: Package[]; bookings: Visit[]; today: string }) {
   const router = useRouter();
   const [mode, setMode] = useState<"signup" | "login">("signup");
-  const [form, setForm] = useState({ name: "", email: "", phone: "", password: "", website: "" });
+  const [form, setForm] = useState({ name: "", email: "", phone: "", password: "", friend: "", website: "" });
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [photo, setPhoto] = useState<Blob | null>(null);
   const [preview, setPreview] = useState("");
+
+  // An invite link fills in the friend's member number.
+  useEffect(() => {
+    const friend = new URLSearchParams(window.location.search).get("ref");
+    if (friend) setForm((f) => ({ ...f, friend: friend.slice(0, 20) }));
+  }, []);
 
   const upload = async (blob: Blob) => {
     const body = new FormData();
@@ -75,6 +81,9 @@ export default function Account({ me, packages, bookings, today }: { me: PublicC
         {field("email", "Email address", "email", "email")}
         {mode === "signup" && field("phone", "Telephone", "tel", "tel")}
         {field("password", mode === "signup" ? "Password (8 characters or more)" : "Password", "password", mode === "signup" ? "new-password" : "current-password")}
+        {mode === "signup" && <label className="form-group"><span className="label">Friend&rsquo;s member number (optional)</span>
+          <input className="input-field" placeholder="OGBE-123456" autoComplete="off" value={form.friend} onChange={(e) => setForm({ ...form, friend: e.target.value.trim() })} />
+        </label>}
         {mode === "signup" && <div className="owner-photo">
           {preview ? <img src={preview} alt="Chosen photo" /> : <span aria-hidden="true">?</span>}
           <label className="form-group"><span className="label">Profile picture for your card (optional)</span><input type="file" accept="image/*" onChange={(e) => pick(e.target.files?.[0])} /></label>
@@ -108,6 +117,15 @@ export default function Account({ me, packages, bookings, today }: { me: PublicC
         <MemberCard me={me} today={today} />
         <label className="btn photo-btn">{busy ? "Saving…" : me.photo ? "Change photo" : "Add your photo"}<input type="file" accept="image/*" disabled={busy} onChange={(e) => pick(e.target.files?.[0])} /></label>
         <p className="hint">Show this card at the salon.</p>
+      </section>
+
+      <section className="booking-group">
+        <h2>Refer a friend</h2>
+        <p className="hint">Send your invite link to someone new. After their first paid visit, booked online while signed in, you each get {REFERRAL_POINTS} bonus points.</p>
+        <button type="button" className="btn" onClick={async () => {
+          const link = `${window.location.origin}/account?ref=${me.number}`;
+          try { await navigator.clipboard.writeText(link); setMessage("Invite link copied."); } catch { setMessage(`Your invite link: ${link}`); }
+        }}>Copy my invite link</button>
       </section>
 
       <section className="booking-group">
