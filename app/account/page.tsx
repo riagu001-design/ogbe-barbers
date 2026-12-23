@@ -10,10 +10,10 @@ export default function AccountPage() {
     phone: "07700 900000",
     points: 420,
     upcomingBookings: [
-      { id: "BK-902", service: "Haircut & Beard", stylist: "Kwame", date: "Friday, 25 Dec", time: "11:00 AM", depositPaid: "£5.00", status: "Confirmed" }
+      { id: "BK-902", service: "Haircut & Beard", stylist: "Sample barber", date: "Friday, 25 Dec", time: "11:00 AM", depositPaid: "£5.00", status: "Confirmed" }
     ],
     pastBookings: [
-      { id: "BK-841", service: "Adult Haircut Only", stylist: "Marcus", date: "10 Dec 2026", time: "2:30 PM", status: "Completed" }
+      { id: "BK-841", service: "Adult Haircut Only", stylist: "Sample barber", date: "10 Dec 2026", time: "2:30 PM", status: "Completed" }
     ]
   });
 

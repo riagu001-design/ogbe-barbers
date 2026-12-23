@@ -4,7 +4,7 @@ import { useState } from "react";
 
 export default function StaffDashboard() {
   const [stylist] = useState({
-    name: "Marcus",
+    name: "Sample barber",
     role: "Senior Barber & Grooming Specialist",
     split: "66.67% Barber / 33.33% Shop"
   });

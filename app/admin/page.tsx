@@ -16,11 +16,11 @@ interface BookingRecord {
 }
 
 const mockBookings: BookingRecord[] = [
-  { id: "BK-101", customerName: "David Olatunji", phone: "07812 345678", service: "Haircut & Beard", stylist: "Kwame", time: "10:00 AM", grossPence: 2000, depositPence: 500, status: "Confirmed" },
-  { id: "BK-102", customerName: "Adeola Davies", phone: "07934 987654", service: "Knotless Braids", stylist: "Amara", time: "11:00 AM", grossPence: 9500, depositPence: 2400, status: "Confirmed" },
-  { id: "BK-103", customerName: "Jordan Smith (Walk-In)", phone: "07455 112233", service: "Skin Fade & Shape Up", stylist: "Marcus", time: "11:30 AM", grossPence: 1700, depositPence: 0, status: "Walk-In" },
-  { id: "BK-104", customerName: "Kofi Mensah", phone: "07700 900123", service: "Dread Loc Retwist", stylist: "Amara", time: "2:00 PM", grossPence: 8000, depositPence: 2000, status: "Confirmed" },
-  { id: "BK-105", customerName: "Tariq Edwards", phone: "07511 223344", service: "Haircut & Relaxing", stylist: "Kwame", time: "4:00 PM", grossPence: 3000, depositPence: 1500, status: "Confirmed" }
+  { id: "BK-101", customerName: "David Olatunji", phone: "07812 345678", service: "Haircut & Beard", stylist: "Barber 1", time: "10:00 AM", grossPence: 2000, depositPence: 500, status: "Confirmed" },
+  { id: "BK-102", customerName: "Adeola Davies", phone: "07934 987654", service: "Knotless Braids", stylist: "Stylist 1", time: "11:00 AM", grossPence: 9500, depositPence: 2400, status: "Confirmed" },
+  { id: "BK-103", customerName: "Jordan Smith (Walk-In)", phone: "07455 112233", service: "Skin Fade & Shape Up", stylist: "Barber 2", time: "11:30 AM", grossPence: 1700, depositPence: 0, status: "Walk-In" },
+  { id: "BK-104", customerName: "Kofi Mensah", phone: "07700 900123", service: "Dread Loc Retwist", stylist: "Stylist 1", time: "2:00 PM", grossPence: 8000, depositPence: 2000, status: "Confirmed" },
+  { id: "BK-105", customerName: "Tariq Edwards", phone: "07511 223344", service: "Haircut & Relaxing", stylist: "Barber 1", time: "4:00 PM", grossPence: 3000, depositPence: 1500, status: "Confirmed" }
 ];
 
 export default function AdminDashboard() {
@@ -29,7 +29,7 @@ export default function AdminDashboard() {
 
   const [walkInName, setWalkInName] = useState("");
   const [walkInService, setWalkInService] = useState("Haircut & Beard (£20)");
-  const [walkInStylist, setWalkInStylist] = useState("Marcus");
+  const [walkInStylist, setWalkInStylist] = useState("Barber 1");
 
   const totalGrossPence = bookings.reduce((sum, b) => sum + b.grossPence, 0);
   const totalDepositsPence = bookings.reduce((sum, b) => sum + b.depositPence, 0);
@@ -62,13 +62,14 @@ export default function AdminDashboard() {
           <p>Real-time revenue tracking, appointment management, walk-ins &amp; commission engine.</p>
         </div>
         <div className="dash-actions">
+          <Link className="btn btn-primary" href="/admin/team">Edit your barbers</Link>
           <button className="btn btn-outline" onClick={() => alert("Exporting financial ledger to CSV...")}>
             Export Financial Report (CSV)
           </button>
         </div>
       </div>
 
-      <p className="notice">Demo with made-up data. Not connected to real bookings or protected by sign-in.</p>
+      <p className="notice">Demo with made-up data. Not connected to real bookings.</p>
 
       <div className="dash-nav">
         <button className={`dash-tab ${activeTab === "overview" ? "active" : ""}`} onClick={() => setActiveTab("overview")}>
@@ -138,10 +139,9 @@ export default function AdminDashboard() {
             <div className="form-group">
               <label>Assign to Barber/Stylist</label>
               <select className="input-field" value={walkInStylist} onChange={(e) => setWalkInStylist(e.target.value)}>
-                <option>Marcus (Senior Barber)</option>
-                <option>Kwame (Lead Barber)</option>
-                <option>Amara (Lead Braider)</option>
-                <option>Zara (Stylist)</option>
+                <option>Barber 1</option>
+                <option>Barber 2</option>
+                <option>Stylist 1</option>
               </select>
             </div>
             <button type="submit" className="btn btn-primary" style={{ alignSelf: "flex-end" }}>
@@ -206,7 +206,7 @@ export default function AdminDashboard() {
               </thead>
               <tbody>
                 <tr>
-                  <td><strong>Kwame</strong></td>
+                  <td><strong>Barber 1</strong></td>
                   <td>Founder &amp; Lead Barber</td>
                   <td>Shop Lead Allocation</td>
                   <td>2</td>
@@ -215,7 +215,7 @@ export default function AdminDashboard() {
                   <td>£16.38</td>
                 </tr>
                 <tr>
-                  <td><strong>Marcus</strong></td>
+                  <td><strong>Barber 2</strong></td>
                   <td>Senior Barber</td>
                   <td>66.67% (2/3 Split)</td>
                   <td>1</td>
@@ -224,7 +224,7 @@ export default function AdminDashboard() {
                   <td>£5.57</td>
                 </tr>
                 <tr>
-                  <td><strong>Amara</strong></td>
+                  <td><strong>Stylist 1</strong></td>
                   <td>Lead Braider &amp; Locs</td>
                   <td>66.67% (2/3 Split)</td>
                   <td>2</td>
