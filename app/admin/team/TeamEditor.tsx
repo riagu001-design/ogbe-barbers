@@ -79,6 +79,7 @@ export default function TeamEditor({ initial, ready }: { initial: Member[]; read
       <div className="dash-header">
         <div><h1>Your team</h1><p>Changes show on the Team and Booking pages as soon as you save.</p></div>
         <div className="dash-actions">
+          <a className="btn" href="/admin">Bookings</a>
           <a className="btn" href="/admin/video">Home page video</a>
           <a className="btn" href="/team">View team page</a>
           <button type="button" className="btn" onClick={signOut}>Sign out</button>

@@ -55,6 +55,7 @@ export default function VideoEditor({ initial }: { initial: Video | null }) {
       <div className="dash-header">
         <div><h1>Home page video</h1><p>Add one video. It shows on the home page under the main picture.</p></div>
         <div className="dash-actions">
+          <a className="btn" href="/admin">Bookings</a>
           <a className="btn" href="/admin/team">Edit team</a>
           <a className="btn" href="/#video">View home page</a>
         </div>

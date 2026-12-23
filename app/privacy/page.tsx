@@ -9,6 +9,7 @@ export default function Page() {
       <p>OGBE Barbers &amp; Salon, 14-16 Bridge Street, Walsall, WS1 1HP. Telephone 07501 774197.</p>
       <h2>What we collect</h2>
       <p>Details you give us when booking or buying: name, contact details, appointment and payment information.</p>
+      <p>Online booking requests are stored with our storage provider, Cloudflare, and are removed after the first booking activity more than 90 days past the appointment date.</p>
       <h2>How we use it</h2>
       <p>To manage appointments, send confirmations, process payments and run our rewards programme.</p>
       <h2>Your rights</h2>

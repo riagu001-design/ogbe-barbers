@@ -178,3 +178,4 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .owner-check{display:flex;gap:10px;align-items:center;min-height:44px}.owner-check input{width:22px;height:22px;accent-color:var(--gold)}
 .owner-actions{display:flex;flex-wrap:wrap;gap:8px}
 .owner-video{width:100%;max-height:60vh;background:#000;margin-bottom:20px}
+.booking-group{margin-top:40px}.booking-group .owner-list{margin-top:12px}.booking-group li p{margin:2px 0;overflow-wrap:anywhere}.slot-btn:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}

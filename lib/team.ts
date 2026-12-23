@@ -17,10 +17,10 @@ export async function presign(method: "GET" | "PUT", key: string, seconds: numbe
 }
 
 // Private Cloudflare R2 bucket, reached through its S3-compatible address.
-export async function r2(method: "GET" | "PUT" | "DELETE", key: string, body?: BodyInit, type?: string) {
+export async function r2(method: "GET" | "PUT" | "DELETE", key: string, body?: BodyInit, type?: string, extra?: Record<string, string>) {
   const client = s3();
   const url = address(key);
-  const signed = await client.sign(url, { method, body, headers: type ? { "Content-Type": type } : undefined });
+  const signed = await client.sign(url, { method, body, headers: { ...(type ? { "Content-Type": type } : {}), ...extra } });
   // Send the original body, not the signed Request: that one goes out as a stream with no length, which R2 rejects (411).
   const res = await fetch(signed.url, { method, body, cache: "no-store", headers: signed.headers });
   if (method === "GET" && res.status === 404) {

@@ -2,36 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { calculateDepositPence, ServiceItem } from "@/lib/deposit";
-
-const allServices: ServiceItem[] = [
-  // Barbering
-  { id: "b1", category: "Barbering - Adult", name: "Haircut Only", priceDisplay: "£17", basePricePence: 1700, durationMin: 30 },
-  { id: "b2", category: "Barbering - Adult", name: "Haircut & Beard", priceDisplay: "£20", basePricePence: 2000, durationMin: 45 },
-  { id: "b3", category: "Barbering - Adult", name: "Beard Only", priceDisplay: "£10", basePricePence: 1000, durationMin: 20 },
-  { id: "b4", category: "Barbering - Adult", name: "Shape Up", priceDisplay: "£10", basePricePence: 1000, durationMin: 20 },
-  { id: "b5", category: "Barbering - Adult", name: "Shape Up & Beard", priceDisplay: "£12", basePricePence: 1200, durationMin: 25 },
-  { id: "b6", category: "Barbering - Women", name: "Women's Haircut", priceDisplay: "£15", basePricePence: 1500, durationMin: 30 },
-  { id: "b7", category: "Barbering - Senior", name: "Senior Citizens (65+)", priceDisplay: "£12", basePricePence: 1200, durationMin: 30 },
-  { id: "b8", category: "Barbering - Youth", name: "Youth (0–13 / Shape Up)", priceDisplay: "£12", basePricePence: 1200, durationMin: 25 },
-  { id: "b9", category: "Barbering - Youth", name: "Youth (14–18)", priceDisplay: "£15", basePricePence: 1500, durationMin: 30 },
-  { id: "b10", category: "Barbering - Locs", name: "Dread Locs", priceDisplay: "£60 – £200", basePricePence: 6000, durationMin: 120 },
-  { id: "b11", category: "Barbering - Treatments", name: "Haircut & Tints", priceDisplay: "£35 – £50", basePricePence: 3500, durationMin: 60 },
-  { id: "b12", category: "Barbering - Treatments", name: "Haircut & Relaxing", priceDisplay: "£30", basePricePence: 3000, durationMin: 60 },
-  { id: "b13", category: "Barbering - Treatments", name: "Haircut, Relaxing & Tinting", priceDisplay: "£60", basePricePence: 6000, durationMin: 90 },
-
-  // Salon & Braids
-  { id: "s1", category: "Salon - Cornrows", name: "Cornrows", priceDisplay: "£20", basePricePence: 2000, durationMin: 45 },
-  { id: "s2", category: "Salon - Cornrows", name: "Didi", priceDisplay: "£20", basePricePence: 2000, durationMin: 45 },
-  { id: "s3", category: "Salon - Cornrows", name: "Ghana Weaving", priceDisplay: "£50+", basePricePence: 5000, durationMin: 90 },
-  { id: "s4", category: "Salon - Braids", name: "Box Braids", priceDisplay: "£60 – £100", basePricePence: 6000, durationMin: 180 },
-  { id: "s5", category: "Salon - Braids", name: "Knotless Braids", priceDisplay: "£70 – £120", basePricePence: 7000, durationMin: 210 },
-  { id: "s6", category: "Salon - Braids", name: "Boho Braids", priceDisplay: "£80 – £140", basePricePence: 8000, durationMin: 240 },
-  { id: "s7", category: "Salon - Twists", name: "Twists", priceDisplay: "£50 – £90", basePricePence: 5000, durationMin: 150 },
-  { id: "s8", category: "Salon - Twists", name: "Crochet Style", priceDisplay: "£40 – £70", basePricePence: 4000, durationMin: 120 },
-  { id: "s9", category: "Salon - Men's Styles", name: "Men's Cornrows", priceDisplay: "£40+", basePricePence: 4000, durationMin: 60 },
-  { id: "s10", category: "Salon - Men's Styles", name: "Men's Box Braids", priceDisplay: "£35 – £60", basePricePence: 3500, durationMin: 90 },
-  { id: "s11", category: "Salon - Care", name: "Hair Wash & Blowdry", priceDisplay: "£25", basePricePence: 2500, durationMin: 30 }
-];
+import { allServices } from "@/lib/services";
+import { addDays, slotsFor, ukNow } from "@/lib/booking-types";
 
 export default function BookingForm({ staff }: { staff: { id: string; name: string; role: string }[] }) {
   const staffList = [{ id: "any", name: "Any Available Professional", role: "Whoever is free" }, ...staff];
@@ -44,7 +16,12 @@ export default function BookingForm({ staff }: { staff: { id: string; name: stri
   const [customerName, setCustomerName] = useState<string>("");
   const [customerPhone, setCustomerPhone] = useState<string>("");
   const [customerEmail, setCustomerEmail] = useState<string>("");
-  const [confirmed, setConfirmed] = useState<boolean>(false);
+  const [reference, setReference] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const [taken, setTaken] = useState<string[]>([]);
+  const [website, setWebsite] = useState("");
+  const confirmed = Boolean(reference);
 
   // Preselect from /book?service=Name
   useEffect(() => {
@@ -72,7 +49,25 @@ export default function BookingForm({ staff }: { staff: { id: string; name: stri
   const totalBasePricePence = selectedServices.reduce((acc, curr) => acc + curr.basePricePence, 0);
   const totalDepositPence = selectedServices.reduce((acc, curr) => acc + calculateDepositPence(curr), 0);
 
-  const availableSlots = ["10:00 AM", "11:00 AM", "12:30 PM", "2:00 PM", "3:30 PM", "5:00 PM", "6:30 PM", "7:30 PM"];
+  const availableSlots = slotsFor(selectedDate, totalDuration);
+
+  useEffect(() => {
+    setTaken([]);
+    if (selectedDate) fetch(`/api/bookings?date=${selectedDate}&staff=${selectedStaff}&minutes=${totalDuration}`).then((r) => r.json()).then((d) => setTaken(d.taken ?? [])).catch(() => {});
+  }, [selectedDate, selectedStaff, totalDuration, step]);
+
+  // A choice made earlier may no longer fit after changing the date, person or services.
+  const timeOk = availableSlots.includes(selectedTime) && !taken.includes(selectedTime);
+
+  const submit = async () => {
+    setSending(true);
+    setError("");
+    const res = await fetch("/api/bookings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ services: selectedServices.map((s) => s.id), staffId: selectedStaff, date: selectedDate, time: selectedTime, payment: paymentOption, name: customerName, phone: customerPhone, email: customerEmail, website }) }).catch(() => null);
+    const data = await res?.json().catch(() => null);
+    setSending(false);
+    if (data?.reference) return setReference(data.reference);
+    setError(data?.error ?? "Your request did not send. Please try again or call 07501 774197.");
+  };
 
   return (
     <div className="booking-container">
@@ -155,6 +150,8 @@ export default function BookingForm({ staff }: { staff: { id: string; name: stri
                 <input
                   type="date"
                   id="b-date"
+                  min={ukNow().date}
+                  max={addDays(ukNow().date, 90)}
                   value={selectedDate}
                   onChange={(e) => setSelectedDate(e.target.value)}
                   className="input-field"
@@ -168,6 +165,7 @@ export default function BookingForm({ staff }: { staff: { id: string; name: stri
                     <button
                       key={slot}
                       type="button"
+                      disabled={taken.includes(slot)}
                       onClick={() => setSelectedTime(slot)}
                       className={`slot-btn ${selectedTime === slot ? "selected" : ""}`}
                     >
@@ -175,12 +173,14 @@ export default function BookingForm({ staff }: { staff: { id: string; name: stri
                     </button>
                   ))}
                 </div>
+                {!selectedDate && <p className="hint">Choose a date to see times.</p>}
+                {selectedDate && !availableSlots.length && <p className="hint">No online times on that date for these services. Try another date or call 07501 774197.</p>}
               </div>
 
               <div className="step-actions dual">
                 <button className="btn btn-outline" onClick={() => setStep(1)}>Back</button>
                 <button
-                  disabled={!selectedDate || !selectedTime}
+                  disabled={!selectedDate || !timeOk}
                   className="btn btn-primary"
                   onClick={() => setStep(3)}
                 >
@@ -270,14 +270,17 @@ export default function BookingForm({ staff }: { staff: { id: string; name: stri
                 </p>
               </div>
 
+              <input type="text" name="website" value={website} onChange={(e) => setWebsite(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />
+              <p className="hint">We keep these details to manage your booking. See our <a href="/privacy">Privacy Policy</a>.</p>
+              {error && <p className="notice" role="alert">{error}</p>}
               <div className="step-actions dual">
                 <button className="btn btn-outline" onClick={() => setStep(2)}>Back</button>
                 <button
-                  disabled={!customerName || !customerPhone || !customerEmail}
+                  disabled={sending || !timeOk || !customerName || !customerPhone || !customerEmail}
                   className="btn btn-primary"
-                  onClick={() => setConfirmed(true)}
+                  onClick={submit}
                 >
-                  Review request
+                  {sending ? "Sending…" : "Send booking request"}
                 </button>
               </div>
             </div>
@@ -285,17 +288,16 @@ export default function BookingForm({ staff }: { staff: { id: string; name: stri
         </div>
       ) : (
         <div className="booking-success-box">
-          <h2>One more step: send your request</h2>
-          <p>Your appointment is not booked yet. Send it on WhatsApp, or call 07501 774197, and the salon will confirm the time.</p>
+          <h2>Request sent</h2>
+          <p>Your reference is <strong>{reference}</strong>. Your appointment is not booked until the salon confirms it by phone or WhatsApp. Questions: 07501 774197.</p>
           <div className="ticket-details">
             <p><strong>Date and time:</strong> {selectedDate} at {selectedTime}</p>
             <p><strong>Services:</strong> {selectedServices.map((s) => s.name).join(", ")}</p>
             <p><strong>Name:</strong> {customerName}</p>
           </div>
           <div className="actions">
-            <a className="btn btn-primary" target="_blank" rel="noopener noreferrer" href={`https://wa.me/447501774197?text=${encodeURIComponent(`Hello OGBE, I would like to book ${selectedServices.map((s) => s.name).join(", ")} on ${selectedDate} at ${selectedTime} with ${staffList.find((x) => x.id === selectedStaff)?.name}. Payment: ${paymentOption}. Name: ${customerName}. Phone: ${customerPhone}. Email: ${customerEmail}.`)}`}>Send on WhatsApp</a>
-            <a className="btn" href="tel:07501774197">Call the salon</a>
-            <button type="button" className="btn" onClick={() => setConfirmed(false)}>Edit</button>
+            <a className="btn btn-primary" target="_blank" rel="noopener noreferrer" href={`https://wa.me/447501774197?text=${encodeURIComponent(`Hello OGBE, I have sent booking request ${reference} for ${selectedDate} at ${selectedTime}.`)}`}>Message us on WhatsApp</a>
+            <a className="btn" href="/">Back to home</a>
           </div>
         </div>
       )}

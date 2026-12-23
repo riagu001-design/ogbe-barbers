@@ -1,0 +1,64 @@
+import { NextResponse } from "next/server";
+import { changeBookings, getBookings } from "@/lib/bookings";
+import { clashes, slotsFor, type Booking } from "@/lib/booking-types";
+import { calculateDepositPence } from "@/lib/deposit";
+import { allServices } from "@/lib/services";
+import { getTeam, storageReady } from "@/lib/team";
+
+export const dynamic = "force-dynamic";
+const fail = (error: string, status = 400) => NextResponse.json({ error }, { status });
+class Refused extends Error {}
+const OFFLINE = "We could not reach the booking system. Please call 07501 774197.";
+
+// Which start times are already taken. Returns times only, never customer details.
+export async function GET(req: Request) {
+  const q = new URL(req.url).searchParams;
+  const date = q.get("date") ?? "";
+  const minutes = Number(q.get("minutes")) || 30;
+  const list = storageReady() ? await getBookings().catch(() => []) : [];
+  return NextResponse.json({ taken: slotsFor(date, minutes).filter((t) => clashes(list, q.get("staff") ?? "any", date, t, minutes)) });
+}
+
+export async function POST(req: Request) {
+  if (!storageReady()) return fail(OFFLINE, 503);
+  try {
+    const body = await req.json().catch(() => ({}));
+    const text = (k: string, max: number) => String(body?.[k] ?? "").trim().slice(0, max);
+    if (text("website", 10)) return fail("Request refused."); // hidden field only bots fill in
+
+    const chosen = allServices.filter((s) => Array.isArray(body.services) && body.services.includes(s.id));
+    const name = text("name", 80), phone = text("phone", 20), email = text("email", 120);
+    if (!chosen.length) return fail("Please choose a service.");
+    if (name.length < 2) return fail("Please enter your name.");
+    if (!/^\+?[0-9 ()-]{10,20}$/.test(phone)) return fail("Please enter a full telephone number.");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail("Please enter a valid email address.");
+
+    const minutes = chosen.reduce((n, s) => n + s.durationMin, 0);
+    const date = text("date", 10), time = text("time", 10);
+    if (!slotsFor(date, minutes).includes(time)) return fail("That time is not available. Please choose another.");
+
+    const staffId = text("staffId", 60) || "any";
+    const member = staffId === "any" ? null : (await getTeam()).find((m) => m.id === staffId && m.visible);
+    if (member === undefined) return fail("Please choose your barber or stylist again.");
+
+    const booking: Booking = {
+      id: crypto.randomUUID().slice(0, 8).toUpperCase(), created: new Date().toISOString(), status: "new",
+      services: chosen.map((s) => s.name), minutes, depositPence: chosen.reduce((n, s) => n + calculateDepositPence(s), 0),
+      staffId, staffName: member?.name ?? "Anyone available", date, time,
+      payment: body.payment === "full" || body.payment === "salon" ? body.payment : "deposit", name, phone, email
+    };
+
+    await changeBookings((list) => {
+      const waiting = list.filter((b) => b.status === "new");
+      const digits = (p: string) => p.replace(/\D/g, "").slice(-10);
+      if (waiting.filter((b) => digits(b.phone) === digits(phone)).length >= 3 || waiting.length >= 200) throw new Refused("We already have requests waiting. Please call 07501 774197.");
+      if (clashes(list, staffId, date, time, minutes)) throw new Refused("That time has just been taken. Please choose another.");
+      return [...list, booking];
+    });
+    return NextResponse.json({ reference: booking.id });
+  } catch (e) {
+    if (e instanceof Refused) return fail(e.message, 409);
+    console.error(e);
+    return fail(OFFLINE, 502);
+  }
+}
