@@ -1,6 +1,8 @@
 export interface Member {
   id: string;
   name: string;
+  nickname: string;
+  label: string;
   role: string;
   specialities: string;
   bio: string;

@@ -21,8 +21,58 @@ async function r2(method: "GET" | "PUT" | "DELETE", key: string, body?: BodyInit
 
 // Shown until the owner saves a first change in the editor.
 const starter: Member[] = [
-  { id: "french-man", name: "French Man", role: "Master Barber", specialities: "Skin Fade, Beard Trim", bio: "12+ years sculpting fades and signature cuts. Specialist in skin fades.", days: "", hours: "", photo: "/team/french-man.jpg", visible: true },
-  { id: "mj", name: "MJ", role: "Barber", specialities: "", bio: "", days: "", hours: "", photo: "/team/mj.jpg", visible: true }
+  {
+    "id": "lead-master-barber",
+    "name": "Kwame",
+    "nickname": "The Precision Architect",
+    "label": "LEAD",
+    "role": "Founder & Lead Master Barber",
+    "specialities": "Skin Fades & Tapers, Signature Beard Sculpting, Hot Towel Razor Shaves, Hair Relaxing & Colour Tinting",
+    "bio": "With over 12 years of master craftsmanship across London and the West Midlands, Kwame established OGBE Barbers & Salon on Bridge Street to fuse African cultural excellence with modern luxury grooming.",
+    "days": "Monday – Saturday",
+    "hours": "9:00 AM – 8:30 PM",
+    "photo": "",
+    "visible": true
+  },
+  {
+    "id": "senior-barber-fade",
+    "name": "Marcus",
+    "nickname": "Fade Specialist",
+    "label": "BARBER",
+    "role": "Senior Barber & Grooming Specialist",
+    "specialities": "Drop & Low Skin Fades, Precision Shape-Ups, Beard Styling & Maintenance, Youth & Senior Citizen Cuts",
+    "bio": "Marcus brings surgical accuracy to clippers, specializing in modern geometric shape-ups, classic afro tapers, and tailored youth styling.",
+    "days": "Tuesday – Sunday",
+    "hours": "Tuesday–Sat: 9:00 AM – 8:30 PM | Sun: 10:00 AM – 6:30 PM",
+    "photo": "",
+    "visible": true
+  },
+  {
+    "id": "lead-braid-loc-stylist",
+    "name": "Amara",
+    "nickname": "Loc & Braid Queen",
+    "label": "STYLIST",
+    "role": "Lead Braider & Loc Specialist",
+    "specialities": "Knotless & Box Braids, Boho & Two-Step Boho Braids, Ghana Weaving & Didi, Dread Loc Retwisting & Repair",
+    "bio": "Amara is a master of natural hair textures and protective styling, creating tension-free, long-lasting braids and healthy loc maintenance.",
+    "days": "Monday – Saturday",
+    "hours": "9:00 AM – 8:00 PM",
+    "photo": "",
+    "visible": true
+  },
+  {
+    "id": "protective-hairstylist",
+    "name": "Zara",
+    "nickname": "Natural Hair Artisan",
+    "label": "STYLIST",
+    "role": "Creative Hair Stylist & Colorist",
+    "specialities": "Fulani & Feed-in Braids, Twists & Crochet Styling, Children’s Braids with Beads, Deep Conditioning Wash & Blowdry",
+    "bio": "Specializing in gentle styling for women and children, Zara combines modern beauty aesthetics with authentic African hair weaving techniques.",
+    "days": "Wednesday – Sunday",
+    "hours": "Wed–Sat: 9:30 AM – 7:30 PM | Sun: 10:00 AM – 6:00 PM",
+    "photo": "",
+    "visible": true
+  }
 ];
 
 export async function getTeam(): Promise<Member[]> {

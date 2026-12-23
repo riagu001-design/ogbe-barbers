@@ -8,8 +8,9 @@ export default async function TeamPage() {
   return (
     <div className="team-container">
       <div className="section-header">
+        <span className="badge">MASTER CRAFTSMEN &amp; ARTISANS</span>
         <h1>Meet Our Barbers &amp; Stylists</h1>
-        <p>Choose who you would like to book with.</p>
+        <p>Expert grooming and hair styling professionals dedicated to elevating your image.</p>
       </div>
 
       {!team.length && <p className="notice">Call 07501 774197 to book with our team.</p>}
@@ -18,16 +19,23 @@ export default async function TeamPage() {
         {team.map((m) => (
           <div key={m.id} className="team-profile-card">
             <div className="profile-image-wrap">
-              {m.photo ? <img className="profile-photo" src={m.photo} alt={m.name} /> : <div className="profile-monogram" aria-hidden="true"><span>{m.name.charAt(0)}</span></div>}
-              <span className="role-badge">{m.role}</span>
+              {m.photo ? <img className="profile-photo" src={m.photo} alt={m.name} /> : <div className="profile-monogram" aria-label={`${m.name} - ${m.role}`}><span>{m.name.charAt(0)}</span></div>}
+              {m.label && <span className="role-badge">{m.label}</span>}
             </div>
             <div className="profile-body">
-              <h2>{m.name}</h2>
+              <div className="profile-header-meta">
+                <h2>{m.name}</h2>
+                {m.nickname && <span className="nickname">&quot;{m.nickname}&quot;</span>}
+                <p className="role-title">{m.role}</p>
+              </div>
               {m.bio && <p className="bio-text">{m.bio}</p>}
               {m.specialities && (
-                <ul className="spec-tags">
-                  {m.specialities.split(",").map((s) => s.trim()).filter(Boolean).map((s, i) => <li key={i}>{s}</li>)}
-                </ul>
+                <div className="spec-section">
+                  <h4>Specialisations:</h4>
+                  <ul className="spec-tags">
+                    {m.specialities.split(",").map((s) => s.trim()).filter(Boolean).map((s, i) => <li key={i}>{s}</li>)}
+                  </ul>
+                </div>
               )}
               {(m.days || m.hours) && (
                 <div className="hours-meta">

@@ -2,11 +2,13 @@
 import { useEffect, useState } from "react";
 import type { Member } from "@/lib/team-types";
 
-const blank: Member = { id: "", name: "", role: "Barber", specialities: "", bio: "", days: "", hours: "", photo: "", visible: true };
+const blank: Member = { id: "", name: "", nickname: "", label: "BARBER", role: "Barber", specialities: "", bio: "", days: "", hours: "", photo: "", visible: true };
 
 const fields: [keyof Member, string, string][] = [
   ["name", "Name", "As you want it shown"],
-  ["role", "Job", "Barber, loctician, hairdresser…"],
+  ["nickname", "Nickname (optional)", "Fade Specialist"],
+  ["role", "Job title", "Barber, loctician, hairdresser…"],
+  ["label", "Small heading under the photo", "BARBER or STYLIST"],
   ["specialities", "Specialities (separate with commas)", "Skin fade, beard trim"],
   ["days", "Days they work", "Monday to Saturday"],
   ["hours", "Hours", "9am to 6pm"]

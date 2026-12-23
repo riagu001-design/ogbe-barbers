@@ -31,6 +31,8 @@ async function save(req: Request) {
   const member: Member = {
     id: old?.id ?? crypto.randomUUID(),
     name: text("name"),
+    nickname: text("nickname"),
+    label: text("label", 30),
     role: text("role") || "Barber",
     specialities: text("specialities", 200),
     bio: text("bio", 600),
