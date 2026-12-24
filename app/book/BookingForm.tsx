@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { calculateDepositPence, ServiceItem } from "@/lib/deposit";
+import { Face } from "@/app/components/QueueFields";
+import { BOOKING_DEPOSIT_PENCE, ServiceItem } from "@/lib/deposit";
 import { allServices } from "@/lib/services";
 import { addDays, slotsFor, ukNow } from "@/lib/booking-types";
 
-export default function BookingForm({ me, staff, online, test }: { online: boolean; test: boolean; me: { name: string; phone: string; email: string } | null; staff: { id: string; name: string; role: string }[] }) {
-  const staffList = [{ id: "any", name: "Any Available Professional", role: "Whoever is free" }, ...staff];
+export default function BookingForm({ me, staff, online, test }: { online: boolean; test: boolean; me: { name: string; phone: string; email: string } | null; staff: { id: string; name: string; role: string; photo?: string }[] }) {
+  const staffList: typeof staff = [{ id: "any", name: "Any Available Professional", role: "Whoever is free" }, ...staff];
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [selectedServices, setSelectedServices] = useState<ServiceItem[]>([]);
   const [selectedStaff, setSelectedStaff] = useState<string>("any");
@@ -47,7 +48,7 @@ export default function BookingForm({ me, staff, online, test }: { online: boole
 
   const totalDuration = selectedServices.reduce((acc, curr) => acc + curr.durationMin, 0);
   const totalBasePricePence = selectedServices.reduce((acc, curr) => acc + curr.basePricePence, 0);
-  const totalDepositPence = selectedServices.reduce((acc, curr) => acc + calculateDepositPence(curr), 0);
+  const totalDepositPence = BOOKING_DEPOSIT_PENCE;
 
   const availableSlots = slotsFor(selectedDate, totalDuration);
 
@@ -90,11 +91,10 @@ export default function BookingForm({ me, staff, online, test }: { online: boole
           {step === 1 && (
             <div>
               <h2>Step 1: Choose Your Services</h2>
-              <p className="hint">Select one or multiple services. {online ? "A £5 deposit holds your request." : "Duration and required deposit calculate automatically."}</p>
+              <p className="hint">Select one or multiple services. {online ? "A £5 deposit holds your request." : "The deposit is £5 for each booking."}</p>
               <div className="services-selector-grid">
                 {allServices.map((s) => {
                   const isChecked = selectedServices.some((item) => item.id === s.id);
-                  const deposit = calculateDepositPence(s) / 100;
                   return (
                     <button type="button" aria-pressed={isChecked}
                       key={s.id}
@@ -107,7 +107,6 @@ export default function BookingForm({ me, staff, online, test }: { online: boole
                       </div>
                       <div className="s-footer">
                         <span>Price: <strong>{s.priceDisplay}</strong></span>
-                        {!online && <span>Deposit: <strong>£{deposit}</strong></span>}
                         <span className="duration-tag">{s.durationMin} mins</span>
                       </div>
                     </button>
@@ -139,6 +138,7 @@ export default function BookingForm({ me, staff, online, test }: { online: boole
                       onClick={() => setSelectedStaff(st.id)}
                       className={`staff-box ${selectedStaff === st.id ? "selected" : ""}`}
                     >
+                      {st.id === "any" ? <span className="q-face" aria-hidden="true"><img src="/home/img/emblem.webp" alt="" /></span> : <Face who={st} />}
                       <h4>{st.name}</h4>
                       <p>{st.role}</p>
                     </button>
@@ -199,7 +199,7 @@ export default function BookingForm({ me, staff, online, test }: { online: boole
                 <h3>Booking Summary</h3>
                 <p><strong>Selected Services:</strong> {selectedServices.map((s) => s.name).join(", ")}</p>
                 <p><strong>Estimated Total Duration:</strong> {totalDuration} minutes</p>
-                <p><strong>{online ? "Deposit to pay now" : "Deposit"}:</strong> £{online ? "5.00" : (totalDepositPence / 100).toFixed(2)}</p>
+                <p><strong>{online ? "Deposit to pay now" : "Deposit"}:</strong> £{(totalDepositPence / 100).toFixed(2)}</p>
                 <p><strong>Appointment Time:</strong> {selectedDate} at {selectedTime}</p>
               </div>
 

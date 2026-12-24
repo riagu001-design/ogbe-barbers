@@ -46,7 +46,7 @@ export default async function PaidPage({ searchParams }: { searchParams: Promise
           <p>{card.emailed ? `We emailed it to ${card.toEmail}, with a copy to you. Ask them to check their junk folder if they cannot see it.` : `Save this code now and send it to ${card.to}. They show it in the salon.`}</p>
           <a className="btn btn-primary" target="_blank" rel="noopener noreferrer" href={`https://wa.me/?text=${encodeURIComponent(`${card.from} has sent you a ${pounds(card.amountPence)} OGBE Barbers & Salon gift card. Show this code in the salon, 14-16 Bridge Street, Walsall: ${card.code}${card.message ? `\n\n${card.message}` : ""}`)}`}>Send by WhatsApp</a>
         </>}
-        <p><Link href="/">Back to home</Link></p>
+        <p><a href="/">Back to home</a></p>
       </div>
     </div>
   );

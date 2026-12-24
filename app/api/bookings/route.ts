@@ -3,7 +3,6 @@ import { currentCustomer } from "@/lib/customers";
 import { alertOwner } from "@/lib/alert";
 import { changeBookings, getBookings } from "@/lib/bookings";
 import { clashes, slotsFor, type Booking } from "@/lib/booking-types";
-import { calculateDepositPence } from "@/lib/deposit";
 import { checkout } from "@/lib/payments";
 import { DEPOSIT_PENCE, paymentsOn } from "@/lib/stripe";
 import { allServices } from "@/lib/services";
@@ -60,7 +59,7 @@ export async function POST(req: Request) {
 
     const booking: Booking = {
       id: crypto.randomUUID().slice(0, 8).toUpperCase(), created: new Date().toISOString(), status: "new",
-      services: chosen.map((s) => s.name), minutes, depositPence: chosen.reduce((n, s) => n + calculateDepositPence(s), 0),
+      services: chosen.map((s) => s.name), minutes, depositPence: DEPOSIT_PENCE,
       staffId, staffName: member?.name ?? "Anyone available", date, time,
       payment: body.payment === "full" || body.payment === "salon" ? body.payment : "deposit", name, phone, email
     };
@@ -78,7 +77,6 @@ export async function POST(req: Request) {
       // The request is only sent to the salon once the deposit is paid.
       check(await getBookings());
       booking.payment = "deposit";
-      booking.depositPence = DEPOSIT_PENCE;
       const url = await checkout({ kind: "booking", booking }, { name: "OGBE booking deposit", details: `${booking.services.join(", ")} on ${date} at ${time}`, pence: DEPOSIT_PENCE, email, back: "/book" });
       return NextResponse.json({ url });
     }

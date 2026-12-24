@@ -7,12 +7,5 @@ export interface ServiceItem {
   durationMin: number;
 }
 
-export function calculateDepositPence(service: ServiceItem): number {
-  if (service.basePricePence <= 2000) {
-    return 500;
-  }
-  if (service.basePricePence <= 5000) {
-    return 1500;
-  }
-  return Math.round((service.basePricePence * 0.25) / 100) * 100;
-}
+// One flat £5 deposit per booking, however many services.
+export const BOOKING_DEPOSIT_PENCE = 500;

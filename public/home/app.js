@@ -9,6 +9,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){setMenu(false)
 matchMedia('(min-width:1101px)').addEventListener('change',e=>{if(e.matches)setMenu(false)});
 const tabs=$$('[role=tab]');
 function pick(b){$$('.svc').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ $('#tk-a').href=b?'/book?service='+encodeURIComponent(b.dataset.s):'/book';
  $('#tk-n').textContent=b?b.dataset.n:'Pick a service';$('#tk-p').textContent=b?b.dataset.p:'–';$('#tk-d').textContent=b?'£'+b.dataset.d:'–';
  $('#tk-r').textContent='The rest is paid at the salon.'+(b&&/–|upwards/.test(b.dataset.p)?' The final price depends on length and style.':'')}
 function show(t){tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;$('#'+x.getAttribute('aria-controls')).hidden=!on});pick($('#'+t.getAttribute('aria-controls')+' .svc'))}

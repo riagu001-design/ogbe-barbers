@@ -296,3 +296,7 @@ select.input-field{appearance:auto}
 .balance-check{max-width:560px;margin:0 var(--pad) var(--pad);background:var(--coal);padding:clamp(20px,3vw,40px);scroll-margin-top:90px}
 .balance-check form{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}.balance-check form .input-field{flex:1 1 220px;width:auto;text-transform:uppercase}.balance-check form .btn{flex:1 0 auto}
 .balance-check .notice{margin-top:16px}.balance-result{margin-top:24px}.balance-left{font:400 2.6rem/1.2 var(--disp);color:var(--gold-hi)}
+
+/* Barber pictures on the booking step */
+.staff-grid .staff-box{align-items:center;text-align:center}.staff-box .q-face{width:96px;height:96px;font-size:2.2rem}.staff-box.selected .q-face{border-color:var(--black);color:var(--black)}
+@media (max-width:600px){.staff-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.staff-box .q-face{width:88px;height:88px}.staff-box h4,.staff-box p{overflow-wrap:anywhere}}
