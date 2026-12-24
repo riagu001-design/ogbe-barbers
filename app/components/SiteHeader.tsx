@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-const main = [["/services", "Services"], ["/team", "Team"], ["/queue", "Queue"], ["/gallery", "Gallery"], ["/shop", "Shop"], ["/rewards", "Membership"], ["/contact", "Visit"]];
+const main = [["/services", "Services"], ["/team", "Team"], ["/queue", "Queue"], ["/gallery", "Gallery"], ["/rewards", "Membership"], ["/contact", "Visit"]];
 const side = [["/gift-cards", "Gift cards"], ["/account", "My account"], ["/staff", "Staff login"]];
 const more = [["/about", "About"], ["/careers", "Careers"]];
 
