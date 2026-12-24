@@ -278,7 +278,7 @@ export default function BookingForm({ me, staff, online, test }: { online: boole
                 </p>
               </div>
 
-              <input type="text" name="website" value={website} onChange={(e) => setWebsite(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />
+              <input type="checkbox" name="trap" checked={website !== ""} onChange={(e) => setWebsite(e.target.checked ? "yes" : "")} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />
               <p className="hint">We keep these details to manage your booking. See our <a href="/privacy">Privacy Policy</a>.</p>
               {error && <p className="notice" role="alert">{error}</p>}
               <div className="step-actions dual">

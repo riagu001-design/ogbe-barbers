@@ -88,7 +88,7 @@ export default function Account({ me, packages, bookings, today, online = false 
           {preview ? <img src={preview} alt="Chosen photo" /> : <span aria-hidden="true">?</span>}
           <label className="form-group"><span className="label">Profile picture for your card (optional)</span><input type="file" accept="image/*" onChange={(e) => pick(e.target.files?.[0])} /></label>
         </div>}
-        <input type="text" name="website" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />
+        <input type="checkbox" name="trap" checked={form.website !== ""} onChange={(e) => setForm({ ...form, website: e.target.checked ? "yes" : "" })} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />
         {message && <p className="notice" role="alert">{message}</p>}
         <button className="btn btn-primary" disabled={busy}>{busy ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}</button>
         <p className="hint">{mode === "signup" ? <>See our <a href="/privacy">Privacy Policy</a>.</> : "Forgotten your password? Call 07501 774197 and we will reset it."}</p>

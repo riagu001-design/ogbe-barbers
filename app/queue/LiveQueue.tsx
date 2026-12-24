@@ -80,7 +80,7 @@ export default function LiveQueue({ team }: { team: Chair[] }) {
                   setBusy(false);
                 }}>
                   <QueueFields form={form} set={setForm} team={team} phoneRequired />
-                  <input type="text" name="website" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />
+                  <input type="checkbox" name="trap" checked={form.website !== ""} onChange={(e) => setForm({ ...form, website: e.target.checked ? "yes" : "" })} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />
                   {message && <p className="notice" role="alert">{message}</p>}
                   <button className="btn btn-primary" disabled={busy}>{busy ? "Joining…" : "Join the queue"}</button>
                   <p className="hint">Others see only your first name and number. See our <Link href="/privacy">Privacy Policy</Link>.</p>
