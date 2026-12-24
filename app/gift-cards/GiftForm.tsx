@@ -1,11 +1,13 @@
 "use client";
 
+import PayPanel, { type PayStart } from "@/app/components/PayPanel";
 import { useState } from "react";
 
 const presetAmounts = [20, 35, 50, 75, 100, 150];
 
 export default function GiftForm({ online, test, byEmail }: { online: boolean; test: boolean; byEmail: boolean }) {
   const [busy, setBusy] = useState(false);
+  const [pay, setPay] = useState<PayStart | null>(null);
   const [error, setError] = useState("");
   const [selectedAmount, setSelectedAmount] = useState<number>(50);
   const [customAmount, setCustomAmount] = useState<string>("");
@@ -31,6 +33,7 @@ export default function GiftForm({ online, test, byEmail }: { online: boolean; t
       const data = await res?.json().catch(() => null);
       if (data?.url) return window.location.assign(data.url);
       setBusy(false);
+      if (data?.clientSecret) return setPay(data);
       return setError(data?.error ?? "The payment page did not open. Please try again.");
     }
     const text = `Hello OGBE, I would like a £${finalAmount.toFixed(2)} gift card for ${recipientName} (${recipientEmail}) from ${senderName}.${deliveryDate ? ` Send on ${deliveryDate}.` : ""}${personalMessage ? ` Message: ${personalMessage}` : ""}`;
@@ -39,6 +42,7 @@ export default function GiftForm({ online, test, byEmail }: { online: boolean; t
 
   return (
     <div className="content-page-container">
+      {pay && <PayPanel pay={pay} onClose={() => setPay(null)} />}
       <div className="section-header">
         <span className="badge">OGBE OFFICIAL VOUCHERS</span>
         <h1>Gift the Luxury Experience</h1>

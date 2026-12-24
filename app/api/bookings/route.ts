@@ -77,8 +77,8 @@ export async function POST(req: Request) {
       // The request is only sent to the salon once the deposit is paid.
       check(await getBookings());
       booking.payment = "deposit";
-      const url = await checkout({ kind: "booking", booking }, { name: "OGBE booking deposit", details: `${booking.services.join(", ")} on ${date} at ${time}`, pence: DEPOSIT_PENCE, email, back: "/book" });
-      return NextResponse.json({ url });
+      const started = await checkout({ kind: "booking", booking }, { name: "OGBE booking deposit", details: `${booking.services.join(", ")} on ${date} at ${time}`, pence: DEPOSIT_PENCE, email, back: "/book" });
+      return NextResponse.json(started);
     }
     await changeBookings((list) => {
       check(list);

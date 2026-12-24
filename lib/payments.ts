@@ -7,7 +7,7 @@ import { getCustomers, setMembership } from "./customers";
 import type { GiftCard } from "./giftcard-types";
 import { emailGiftCard } from "./mail";
 import { change, read } from "./staff";
-import { DEPOSIT_PENCE, SITE, stripe, testMode } from "./stripe";
+import { DEPOSIT_PENCE, publishableKey, SITE, stripe, testMode } from "./stripe";
 
 // What was chosen is held here until Stripe says it has been paid.
 type Pending = { id: string; created: number } & (
@@ -31,6 +31,8 @@ async function ensureWebhook() {
     const list = await stripe<{ data: { url: string }[] }>("GET", "webhook_endpoints?limit=100");
     if (!list.data.some((w) => w.url === url)) await stripe("POST", "webhook_endpoints", { url, enabled_events: EVENTS });
     webhookReady = true;
+    // Lets Apple Pay and Google Pay appear in the card form on our own pages.
+    if (publishableKey()) await stripe("POST", "payment_method_domains", { domain_name: new URL(SITE).hostname }).catch(() => {});
   } catch (e) {
     console.error("Could not register the Stripe webhook", e);
   }
@@ -42,16 +44,17 @@ export async function checkout(item: NewPending, options: { name: string; detail
   const dayAgo = Date.now() - 2 * 864e5;
   await change<Pending[]>(PENDING, [], (list) => [...list.filter((p) => p.created > dayAgo).slice(-300), { ...item, id, created: Date.now() } as Pending]);
   const metadata = { pending: id, ...(item.kind === "membership" ? { customerId: item.customerId } : {}) };
-  const session = await stripe<{ url: string }>("POST", "checkout/sessions", {
+  const publishable = publishableKey();
+  const done = `${SITE}/paid?session_id={CHECKOUT_SESSION_ID}`;
+  const session = await stripe<{ url?: string; client_secret?: string }>("POST", "checkout/sessions", {
     mode: options.every ? "subscription" : "payment",
     customer_email: options.email || undefined,
     line_items: [{ quantity: 1, price_data: { currency: "gbp", unit_amount: options.pence, product_data: { name: options.name, description: options.details }, ...(options.every ? { recurring: { interval: options.every } } : {}) } }],
     metadata,
     ...(options.every ? { subscription_data: { metadata } } : {}),
-    success_url: `${SITE}/paid?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${SITE}${options.back}`
-  });
-  return session.url;
+    ...(publishable ? { ui_mode: "embedded_page", return_url: done } : { success_url: done, cancel_url: `${SITE}${options.back}` })
+  }, undefined, publishable ? "2026-03-25.dahlia" : undefined);
+  return publishable ? { clientSecret: session.client_secret, publishableKey: publishable } : { url: session.url };
 }
 
 const periodEnd = (sub: any): string => {

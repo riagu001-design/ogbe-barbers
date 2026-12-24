@@ -1,5 +1,6 @@
 "use client";
 
+import PayPanel, { type PayStart } from "@/app/components/PayPanel";
 import { useEffect, useState } from "react";
 import { Face } from "@/app/components/QueueFields";
 import { BOOKING_DEPOSIT_PENCE, ServiceItem } from "@/lib/deposit";
@@ -19,6 +20,7 @@ export default function BookingForm({ me, staff, online, test }: { online: boole
   const [customerEmail, setCustomerEmail] = useState<string>(me?.email ?? "");
   const [reference, setReference] = useState("");
   const [sending, setSending] = useState(false);
+  const [pay, setPay] = useState<PayStart | null>(null);
   const [error, setError] = useState("");
   const [taken, setTaken] = useState<string[]>([]);
   const [website, setWebsite] = useState("");
@@ -66,6 +68,7 @@ export default function BookingForm({ me, staff, online, test }: { online: boole
     const res = await fetch("/api/bookings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ services: selectedServices.map((s) => s.id), staffId: selectedStaff, date: selectedDate, time: selectedTime, payment: paymentOption, name: customerName, phone: customerPhone, email: customerEmail, website }) }).catch(() => null);
     const data = await res?.json().catch(() => null);
     setSending(false);
+    if (data?.clientSecret) return setPay(data);
     if (data?.url) return window.location.assign(data.url);
     if (data?.reference) return setReference(data.reference);
     setError(data?.error ?? "Your request did not send. Please try again or call 07501 774197.");
@@ -73,6 +76,7 @@ export default function BookingForm({ me, staff, online, test }: { online: boole
 
   return (
     <div className="booking-container">
+      {pay && <PayPanel pay={pay} onClose={() => setPay(null)} />}
       <div className="section-header">
         <span className="badge">APPOINTMENT RESERVATION</span>
         <h1>Book Your Experience</h1>
@@ -242,7 +246,7 @@ export default function BookingForm({ me, staff, online, test }: { online: boole
               {online ? (
                 <div className="booking-summary-box">
                   <h3>£5 deposit</h3>
-                  <p>Pay it by card on Stripe&rsquo;s secure page. You pay the rest in the salon. If the salon cannot take your booking, the deposit is refunded.</p>
+                  <p>Pay it by card, handled securely by Stripe. You pay the rest in the salon. If the salon cannot take your booking, the deposit is refunded.</p>
                   {test && <p className="notice">Test mode: only you can see this, and no real money moves.</p>}
                 </div>
               ) : <div className="form-group">

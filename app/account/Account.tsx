@@ -1,4 +1,5 @@
 "use client";
+import PayPanel, { type PayStart } from "@/app/components/PayPanel";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -16,6 +17,7 @@ export default function Account({ me, packages, bookings, today, online = false 
   const [form, setForm] = useState({ name: "", email: "", phone: "", password: "", friend: "", website: "" });
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [paying, setPaying] = useState<PayStart | null>(null);
   const [photo, setPhoto] = useState<Blob | null>(null);
   const [preview, setPreview] = useState("");
 
@@ -103,6 +105,7 @@ export default function Account({ me, packages, bookings, today, online = false 
     const data = await res?.json().catch(() => null);
     if (data?.url) return window.location.assign(data.url);
     setBusy(false);
+    if (data?.clientSecret) return setPaying(data);
     setMessage(data?.error ?? "The payment page did not open. Please try again.");
   };
 
@@ -113,6 +116,7 @@ export default function Account({ me, packages, bookings, today, online = false 
 
   return (
     <div className="dash-container">
+      {paying && <PayPanel pay={paying} onClose={() => setPaying(null)} />}
       <div className="dash-header">
         <div><h1>Hello, {me.name}</h1><p>{me.email} · {me.phone}</p></div>
         <div className="dash-actions">
@@ -159,7 +163,7 @@ export default function Account({ me, packages, bookings, today, online = false 
           {m.subscriptionId && !m.ending && <button type="button" className="btn" disabled={busy} onClick={() => window.confirm("Cancel your membership? You keep it until the date shown and are not charged again.") && send({ action: "leave" }, "Membership cancelled. You will not be charged again.")}>Cancel membership</button>}
           {m.status === "requested" && <button type="button" className="btn" disabled={busy} onClick={() => send({ action: "leave" }, "Request cancelled.")}>Cancel request</button>}
         </div>}
-        {online && <p className="hint">Paid by card on Stripe&rsquo;s secure page. Monthly and yearly plans renew automatically until you cancel here.</p>}
+        {online && <p className="hint">Paid by card, handled securely by Stripe. Monthly and yearly plans renew automatically until you cancel here.</p>}
         {(!m || m.status === "requested") && <div className="values-grid">
           {plans.filter((p) => p.id !== m?.packageId).map((p) => (
             <div className="value-card" key={p.id}>
