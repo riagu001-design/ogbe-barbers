@@ -140,6 +140,7 @@ export default function GiftCardsPage() {
             <div className="voucher">
               <div className="voucher-face">
                 <div className="voucher-brand">
+                  <img src="/home/img/emblem.webp" alt="" width="455" height="457" />
                   <p><b>OGBE</b><span>Barbers &amp; Salon</span></p>
                 </div>
                 <p className="voucher-title">Gift Card</p>
@@ -147,7 +148,7 @@ export default function GiftCardsPage() {
                 <p className="voucher-to">{recipientName ? `For ${recipientName}` : "For someone special"}</p>
               </div>
               <div className="voucher-arch">
-                <img src="/home/img/emblem.webp" alt="The OGBE gold Duafe comb emblem" width="455" height="457" />
+                <img src="/images/gift-salon.jpg" alt="Inside the OGBE salon in Walsall, with gold mirrors and hexagon lights" width="602" height="940" />
               </div>
             </div>
             <div className="gift-details-meta">
