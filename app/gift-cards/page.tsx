@@ -148,7 +148,7 @@ export default function GiftCardsPage() {
                 <p className="voucher-to">{recipientName ? `For ${recipientName}` : "For someone special"}</p>
               </div>
               <div className="voucher-arch">
-                <img src="/home/img/hero.webp" alt="An OGBE barber shaping a client's beard in the Walsall salon" width="1430" height="805" />
+                <img src="/images/salon-vertical.jpeg" alt="Arched gold-framed mirrors in the OGBE salon in Walsall" width="660" height="654" />
               </div>
             </div>
             <div className="gift-details-meta">
