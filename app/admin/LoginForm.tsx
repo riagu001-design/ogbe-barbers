@@ -12,8 +12,9 @@ export default function LoginForm() {
     setError("");
     const res = await fetch("/api/admin/session", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password }) }).catch(() => null);
     if (res?.ok) return window.location.reload();
+    const data = await res?.json().catch(() => null);
     setBusy(false);
-    setError(res?.status === 401 ? "That password is not right." : "Could not sign in. Please try again.");
+    setError(data?.error ?? "Could not sign in. Please try again.");
   };
 
   return (

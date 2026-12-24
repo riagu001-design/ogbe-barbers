@@ -1,6 +1,7 @@
 import "server-only";
 import { createHmac, randomBytes, randomInt, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
+import { secret } from "./auth";
 import { change, hashOf, read, Refused } from "./staff";
 import { r2 } from "./team";
 import { REFERRAL_POINTS, type Membership, type Package, type PointLine, type PublicCustomer } from "./package-types";
@@ -23,7 +24,7 @@ export const getCustomers = async () => (await load()).map(publicOf);
 export const getPackages = async () => (await read<Package[]>(PACKAGES, [])).data;
 export const editPackages = (fn: (list: Package[]) => Package[]) => change<Package[]>(PACKAGES, [], fn);
 
-const sign = (v: string) => createHmac("sha256", process.env.ADMIN_PASSWORD!).update(`customer:${v}`).digest("hex");
+const sign = (v: string) => createHmac("sha256", secret()).update(`customer:${v}`).digest("hex");
 function session(c: Customer) {
   const exp = String(Date.now() + 14 * 864e5);
   return `${c.id}.${exp}.${sign(`${c.id}.${exp}.${c.salt}`)}`;

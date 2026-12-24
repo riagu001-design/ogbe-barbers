@@ -1,6 +1,7 @@
 import "server-only";
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
+import { secret } from "./auth";
 import { getTeam, r2, storageReady } from "./team";
 import { addPoints, removePoints } from "./customers";
 import { changeBookings } from "./bookings";
@@ -55,7 +56,7 @@ export async function setPassword(id: string, password: string) {
 }
 
 // Changing or removing a password changes the salt, which signs that person out everywhere.
-const sign = (v: string) => createHmac("sha256", process.env.ADMIN_PASSWORD!).update(`staff:${v}`).digest("hex");
+const sign = (v: string) => createHmac("sha256", secret()).update(`staff:${v}`).digest("hex");
 
 export async function logIn(id: string, password: string) {
   if (!process.env.ADMIN_PASSWORD || !(await read<Logins>(LOGINS, {})).data[id]) return null;
