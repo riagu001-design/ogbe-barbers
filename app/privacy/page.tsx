@@ -12,7 +12,7 @@ export default function Page() {
       <p>Online booking requests are stored with our storage provider, Cloudflare, and are removed after the first booking activity more than 90 days past the appointment date. The salon is alerted to new requests by email, sent through Resend.</p>
       <p>If you create an account we store your name, email, telephone, a scrambled (hashed) copy of your password, your reward points, any membership, your membership number and the profile picture if you add one. Your picture is shown only to you and the salon. A sign-in cookie keeps you signed in for up to 14 days. If you join using a friend&rsquo;s member number, we record that link so both of you can receive bonus points. You can delete your account yourself on the My account page.</p>
       <p>If you join the live queue we store your name, telephone and chosen service for that day. Others see only your first name and queue number. The list is cleared when the queue is first used on a later day.</p>
-      <p>When you pay online, Stripe takes the card payment. We never see or store your card number. We keep the payment reference, and for gift cards the names, recipient email and message you enter.</p>
+      <p>When you pay online, Stripe takes the card payment. We never see or store your card number. We keep the payment reference, and for gift cards the names, recipient email and message you enter. Gift cards are emailed through Google’s Gmail.</p>
       <h2>How we use it</h2>
       <p>To manage appointments, send confirmations, process payments and run our rewards programme.</p>
       <h2>Your rights</h2>

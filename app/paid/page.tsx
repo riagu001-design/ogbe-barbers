@@ -35,7 +35,7 @@ export default async function PaidPage({ searchParams }: { searchParams: Promise
           <Link className="btn btn-primary" href="/account">See my card</Link>
         </>}
         {paid?.kind === "gift" && card && <>
-          <h1>Your gift card is ready</h1>
+          <h1>{card.emailed ? "Your e-gift card is on its way" : "Your gift card is ready"}</h1>
           {testMode() && <p className="notice">Test card: no money was taken.</p>}
           <div className="ticket-details">
             <p className="gift-code">{card.code}</p>
@@ -43,7 +43,7 @@ export default async function PaidPage({ searchParams }: { searchParams: Promise
             <p><strong>For:</strong> {card.to} · <strong>From:</strong> {card.from}</p>
             {card.message && <p>“{card.message}”</p>}
           </div>
-          <p>Save this code now and send it to {card.to}. They show it in the salon.</p>
+          <p>{card.emailed ? `We emailed it to ${card.toEmail}, with a copy to you. Ask them to check their junk folder if they cannot see it.` : `Save this code now and send it to ${card.to}. They show it in the salon.`}</p>
           <a className="btn btn-primary" target="_blank" rel="noopener noreferrer" href={`https://wa.me/?text=${encodeURIComponent(`${card.from} has sent you a ${pounds(card.amountPence)} OGBE Barbers & Salon gift card. Show this code in the salon, 14-16 Bridge Street, Walsall: ${card.code}${card.message ? `\n\n${card.message}` : ""}`)}`}>Send by WhatsApp</a>
         </>}
         <p><Link href="/">Back to home</Link></p>

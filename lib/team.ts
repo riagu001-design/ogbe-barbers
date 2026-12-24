@@ -22,7 +22,8 @@ export async function r2(method: "GET" | "PUT" | "DELETE", key: string, body?: B
   const url = address(key);
   const signed = await client.sign(url, { method, body, headers: { ...(type ? { "Content-Type": type } : {}), ...extra } });
   // Send the original body, not the signed Request: that one goes out as a stream with no length, which R2 rejects (411).
-  const res = await fetch(signed.url, { method, body, cache: "no-store", headers: signed.headers });
+  // The signal stops Next.js reusing an earlier read while a page is rendering, which would break saving twice.
+  const res = await fetch(signed.url, { method, body, cache: "no-store", headers: signed.headers, signal: AbortSignal.timeout(15_000) });
   if (method === "GET" && res.status === 404) {
     // A missing bucket is a setup mistake, not an empty team.
     if (!(await res.clone().text()).includes("NoSuchBucket")) return null;

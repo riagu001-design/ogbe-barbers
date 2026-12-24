@@ -4,7 +4,7 @@ import { useState } from "react";
 
 const presetAmounts = [20, 35, 50, 75, 100, 150];
 
-export default function GiftForm({ online, test }: { online: boolean; test: boolean }) {
+export default function GiftForm({ online, test, byEmail }: { online: boolean; test: boolean; byEmail: boolean }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [selectedAmount, setSelectedAmount] = useState<number>(50);
@@ -142,7 +142,7 @@ export default function GiftForm({ online, test }: { online: boolean; test: bool
               <div className="full-width">
                 {error && <p className="notice" role="alert">{error}</p>}
                 <button type="submit" disabled={busy} className="btn btn-primary full-btn">{busy ? "Please wait…" : online ? `Pay £${finalAmount.toFixed(2)} by card` : `Request a £${finalAmount.toFixed(2)} gift card on WhatsApp`}</button>
-                <p className="hint">{online ? "You get a gift card code straight after paying, to send to the person it is for." : "The salon confirms payment and sends your card. Nothing is charged here."}</p>
+                <p className="hint">{online ? byEmail ? "The e-gift card is emailed to them as soon as you pay, with a copy to you." : "You get a gift card code straight after paying, to send to the person it is for." : "The salon confirms payment and sends your card. Nothing is charged here."}</p>
                 {test && <p className="notice">Test mode: only you can see this, and no real money moves.</p>}
               </div>
             </form>

@@ -5,7 +5,7 @@ import type { GiftCard } from "@/lib/giftcard-types";
 import { pounds } from "@/lib/staff-types";
 import { day, post } from "../../components/money";
 
-export default function GiftCards({ cards, status }: { cards: GiftCard[]; status: string }) {
+export default function GiftCards({ cards, status, canEmail }: { cards: GiftCard[]; status: string; canEmail: boolean }) {
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [amounts, setAmounts] = useState<Record<string, string>>({});
@@ -30,6 +30,15 @@ export default function GiftCards({ cards, status }: { cards: GiftCard[]; status
               <h3>{c.code}</h3>
               <p><strong>{pounds(c.balancePence)} left</strong> of {pounds(c.amountPence)} · bought {day(c.created)}</p>
               <p>For {c.to} ({c.toEmail}), from {c.from}</p>
+              <p className="time-sub">{c.emailed ? "Emailed" : "Not emailed yet"}</p>
+              {canEmail && <button type="button" className="btn" disabled={busy} onClick={async () => {
+                if (!window.confirm(`Email this card to ${c.toEmail}?`)) return;
+                setBusy(true);
+                const problem = await post("/api/admin/gift-cards", { action: "email", code: c.code });
+                setBusy(false);
+                setMessage(problem || "Email sent.");
+                if (!problem) router.refresh();
+              }}>{c.emailed ? "Email again" : "Email card"}</button>}
               {c.uses.map((u, i) => <p key={i} className="time-sub">Used {pounds(u.pence)} on {day(u.date)}</p>)}
             </div>
             {c.balancePence > 0 && (

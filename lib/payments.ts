@@ -5,6 +5,7 @@ import { changeBookings, getBookings } from "./bookings";
 import { addDays, ukNow, type Booking } from "./booking-types";
 import { getCustomers, setMembership } from "./customers";
 import type { GiftCard } from "./giftcard-types";
+import { emailGiftCard } from "./mail";
 import { change, read } from "./staff";
 import { DEPOSIT_PENCE, SITE, stripe, testMode } from "./stripe";
 
@@ -100,7 +101,11 @@ export async function fulfil(sessionId: string): Promise<Paid> {
       if (old) card = old;
       return old ? list : [...list, card];
     });
-    if (added) await emailOwner(`Gift card sold: £${card.amountPence / 100}`, `${card.from} bought a £${card.amountPence / 100} gift card for ${card.to} (${card.toEmail}).\nCode: ${card.code}\n\n${SITE}/admin/gift-cards`);
+    if (added && (await emailGiftCard(card))) {
+      card = { ...card, emailed: true };
+      await editCards((list) => list.map((c) => (c.code === card.code ? { ...c, emailed: true } : c)));
+    }
+    if (added) await emailOwner(`Gift card sold: £${card.amountPence / 100}`, `${card.from} bought a £${card.amountPence / 100} gift card for ${card.to} (${card.toEmail}).\nCode: ${card.code}${card.emailed ? "" : "\nThe card was NOT emailed to them. Send it from the Gift cards page."}\n\n${SITE}/admin/gift-cards`);
     result = { kind: "gift", card };
   } else {
     const subscription = s.subscription ? String(s.subscription) : undefined; // none for a one-off package
