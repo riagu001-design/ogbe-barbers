@@ -28,7 +28,7 @@ ${card.message ? `<p style="${font};font-size:16px;font-style:italic;margin:18px
 <p style="font-size:14px;line-height:1.5">Show this code in the salon.<br>14-16 Bridge Street, Walsall, WS1 1HP<br>07501 774197</p>
 ${card.test ? '<p style="font-size:13px;color:#8a1f11"><strong>Test card: no money was taken and it cannot be spent.</strong></p>' : ""}
 </td></tr>
-<tr><td style="padding:0 28px 28px;text-align:center"><a href="${SITE}/book" style="display:inline-block;background:#14110b;color:#f5efe2;padding:13px 26px;border-radius:4px;text-decoration:none;font-size:15px">Book your visit</a></td></tr>
+<tr><td style="padding:0 28px 28px;text-align:center"><a href="${SITE}/book" style="display:inline-block;background:#14110b;color:#f5efe2;padding:13px 26px;border-radius:4px;text-decoration:none;font-size:15px">Book your visit</a><p style="font-size:14px;margin:14px 0 0"><a href="${SITE}/gift-cards#balance" style="color:#77591a">Check your balance</a></p></td></tr>
 </table></body></html>`;
 }
 
@@ -48,7 +48,7 @@ export async function emailGiftCard(card: GiftCard) {
       to: card.toEmail,
       bcc: card.buyerEmail && card.buyerEmail.toLowerCase() !== card.toEmail.toLowerCase() ? card.buyerEmail : undefined,
       subject: `${card.from} sent you a ${money(card.amountPence)} OGBE gift card`,
-      text: `${card.from} has sent you a ${money(card.amountPence)} e-gift card for OGBE Barbers & Salon.\n\nCode: ${card.code}\n${card.message ? `\n"${card.message}"\n` : ""}\nShow this code in the salon: 14-16 Bridge Street, Walsall, WS1 1HP. 07501 774197.${card.test ? "\n\nTest card: no money was taken." : ""}`,
+      text: `${card.from} has sent you a ${money(card.amountPence)} e-gift card for OGBE Barbers & Salon.\n\nCode: ${card.code}\n${card.message ? `\n"${card.message}"\n` : ""}\nShow this code in the salon: 14-16 Bridge Street, Walsall, WS1 1HP. 07501 774197.\n\nCheck your balance: ${SITE}/gift-cards#balance${card.test ? "\n\nTest card: no money was taken." : ""}`,
       html: design(card, Boolean(picture)),
       attachments: picture ? [{ filename: "OGBE-gift-card.png", content: picture, cid: "ogbe-gift-card", contentType: "image/png" }] : undefined
     });

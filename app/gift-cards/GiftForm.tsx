@@ -43,6 +43,7 @@ export default function GiftForm({ online, test, byEmail }: { online: boolean; t
         <span className="badge">OGBE OFFICIAL VOUCHERS</span>
         <h1>Gift the Luxury Experience</h1>
         <p>Give the perfect gift of style, precision, and confidence at 14–16 Bridge Street, Walsall.</p>
+        <p><a href="#balance">Already have a card? Check your balance</a></p>
       </div>
 
         <div className="gift-card-layout">

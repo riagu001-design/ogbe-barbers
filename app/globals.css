@@ -293,3 +293,6 @@ select.input-field{appearance:auto}
 .q-acts .done-form label{grid-template-columns:minmax(0,1fr)}
 .q-acts .done-form label input.input-field{width:100%;min-width:0;max-width:100%}
 .q-pick{grid-template-columns:repeat(auto-fill,minmax(116px,1fr))}.q-pick .q-face{width:88px;height:88px;font-size:2rem}
+.balance-check{max-width:560px;margin:0 var(--pad) var(--pad);background:var(--coal);padding:clamp(20px,3vw,40px);scroll-margin-top:90px}
+.balance-check form{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}.balance-check form .input-field{flex:1 1 220px;width:auto;text-transform:uppercase}.balance-check form .btn{flex:1 0 auto}
+.balance-check .notice{margin-top:16px}.balance-result{margin-top:24px}.balance-left{font:400 2.6rem/1.2 var(--disp);color:var(--gold-hi)}
