@@ -61,7 +61,7 @@ export default function StaffAdmin({ team, settings, entries, hours, today }: { 
 
       <section className="booking-group">
         <h2>Passwords and hours</h2>
-        <p>Team members sign in at <a href="/staff">ogbe-barbers.vercel.app/staff</a>. Give each person their own password privately. It is not shown again after you save it.</p>
+        <p>Team members sign in at <a href="/staff">ogbebarber.co.uk/staff</a>. Give each person their own password privately. It is not shown again after you save it.</p>
         <ul className="owner-list">
           {team.map((p) => (
             <li key={p.id} className="admin-card">

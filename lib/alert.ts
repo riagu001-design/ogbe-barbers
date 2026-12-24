@@ -21,5 +21,5 @@ export async function emailOwner(subject: string, text: string) {
 
 export const alertOwner = (b: Booking) => emailOwner(
   `New booking request: ${b.date} at ${b.time}`,
-  `${b.name} (${b.phone}) asked for ${b.services.join(", ")} with ${b.staffName} on ${b.date} at ${b.time}.${b.paidPence ? `\nDeposit paid online: £${b.paidPence / 100}.` : ""}\n\nConfirm or decline: https://ogbe-barbers.vercel.app/admin\nReference ${b.id}`
+  `${b.name} (${b.phone}) asked for ${b.services.join(", ")} with ${b.staffName} on ${b.date} at ${b.time}.${b.paidPence ? `\nDeposit paid online: £${b.paidPence / 100}.` : ""}\n\nConfirm or decline: https://ogbebarber.co.uk/admin\nReference ${b.id}`
 );

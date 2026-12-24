@@ -6,7 +6,7 @@ const key = () => process.env.STRIPE_SECRET_KEY?.trim() ?? "";
 export const hasStripe = () => /^(sk|rk)_(live|test)_/.test(key());
 export const testMode = () => key().includes("_test_");
 export const paymentsOn = async () => hasStripe() && (!testMode() || (await signedIn()));
-export const SITE = process.env.SITE_URL?.trim() || "https://ogbe-barbers.vercel.app";
+export const SITE = process.env.SITE_URL?.trim() || "https://ogbebarber.co.uk";
 export const DEPOSIT_PENCE = 500;
 
 export async function stripe<T = any>(method: "GET" | "POST" | "DELETE", path: string, params?: Record<string, unknown>, idempotency?: string): Promise<T> {
