@@ -5,7 +5,7 @@ import { calculateDepositPence, ServiceItem } from "@/lib/deposit";
 import { allServices } from "@/lib/services";
 import { addDays, slotsFor, ukNow } from "@/lib/booking-types";
 
-export default function BookingForm({ me, staff }: { me: { name: string; phone: string; email: string } | null; staff: { id: string; name: string; role: string }[] }) {
+export default function BookingForm({ me, staff, online, test }: { online: boolean; test: boolean; me: { name: string; phone: string; email: string } | null; staff: { id: string; name: string; role: string }[] }) {
   const staffList = [{ id: "any", name: "Any Available Professional", role: "Whoever is free" }, ...staff];
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [selectedServices, setSelectedServices] = useState<ServiceItem[]>([]);
@@ -65,6 +65,7 @@ export default function BookingForm({ me, staff }: { me: { name: string; phone: 
     const res = await fetch("/api/bookings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ services: selectedServices.map((s) => s.id), staffId: selectedStaff, date: selectedDate, time: selectedTime, payment: paymentOption, name: customerName, phone: customerPhone, email: customerEmail, website }) }).catch(() => null);
     const data = await res?.json().catch(() => null);
     setSending(false);
+    if (data?.url) return window.location.assign(data.url);
     if (data?.reference) return setReference(data.reference);
     setError(data?.error ?? "Your request did not send. Please try again or call 07501 774197.");
   };
@@ -89,7 +90,7 @@ export default function BookingForm({ me, staff }: { me: { name: string; phone: 
           {step === 1 && (
             <div>
               <h2>Step 1: Choose Your Services</h2>
-              <p className="hint">Select one or multiple services. Duration and required deposit calculate automatically.</p>
+              <p className="hint">Select one or multiple services. {online ? "A £5 deposit holds your request." : "Duration and required deposit calculate automatically."}</p>
               <div className="services-selector-grid">
                 {allServices.map((s) => {
                   const isChecked = selectedServices.some((item) => item.id === s.id);
@@ -106,7 +107,7 @@ export default function BookingForm({ me, staff }: { me: { name: string; phone: 
                       </div>
                       <div className="s-footer">
                         <span>Price: <strong>{s.priceDisplay}</strong></span>
-                        <span>Deposit: <strong>£{deposit}</strong></span>
+                        {!online && <span>Deposit: <strong>£{deposit}</strong></span>}
                         <span className="duration-tag">{s.durationMin} mins</span>
                       </div>
                     </button>
@@ -198,7 +199,7 @@ export default function BookingForm({ me, staff }: { me: { name: string; phone: 
                 <h3>Booking Summary</h3>
                 <p><strong>Selected Services:</strong> {selectedServices.map((s) => s.name).join(", ")}</p>
                 <p><strong>Estimated Total Duration:</strong> {totalDuration} minutes</p>
-                <p><strong>Deposit:</strong> £{(totalDepositPence / 100).toFixed(2)}</p>
+                <p><strong>{online ? "Deposit to pay now" : "Deposit"}:</strong> £{online ? "5.00" : (totalDepositPence / 100).toFixed(2)}</p>
                 <p><strong>Appointment Time:</strong> {selectedDate} at {selectedTime}</p>
               </div>
 
@@ -238,7 +239,13 @@ export default function BookingForm({ me, staff }: { me: { name: string; phone: 
                 </div>
               </div>
 
-              <div className="form-group">
+              {online ? (
+                <div className="booking-summary-box">
+                  <h3>£5 deposit</h3>
+                  <p>Pay it by card on Stripe&rsquo;s secure page. You pay the rest in the salon. If the salon cannot take your booking, the deposit is refunded.</p>
+                  {test && <p className="notice">Test mode: only you can see this, and no real money moves.</p>}
+                </div>
+              ) : <div className="form-group">
                 <label>Payment Preference</label>
                 <div className="payment-options-grid">
                   <button type="button" aria-pressed={paymentOption === "deposit"}
@@ -263,7 +270,7 @@ export default function BookingForm({ me, staff }: { me: { name: string; phone: 
                     <p>Cash or card on the day.</p>
                   </button>
                 </div>
-              </div>
+              </div>}
 
               <div className="policy-agreement">
                 <p>
@@ -281,7 +288,7 @@ export default function BookingForm({ me, staff }: { me: { name: string; phone: 
                   className="btn btn-primary"
                   onClick={submit}
                 >
-                  {sending ? "Sending…" : "Send booking request"}
+                  {sending ? "Please wait…" : online ? "Pay £5 and send request" : "Send booking request"}
                 </button>
               </div>
             </div>

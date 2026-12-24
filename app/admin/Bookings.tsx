@@ -53,6 +53,7 @@ export default function Bookings({ initial, today, team }: { initial: Booking[];
           <a className="btn" href="/admin/queue">Live queue</a>
           <a className="btn" href="/admin/staff">Staff and earnings</a>
           <a className="btn" href="/admin/members">Members and rewards</a>
+          <a className="btn" href="/admin/gift-cards">Gift cards</a>
           <a className="btn" href="/admin/services">Service photos</a>
           <a className="btn" href="/admin/team">Edit team</a>
           <a className="btn" href="/admin/video">Home page video</a>
@@ -70,7 +71,7 @@ export default function Bookings({ initial, today, team }: { initial: Booking[];
                   <h3>{day(b.date)}, {b.time}</h3>
                   <p><strong>{b.name}</strong> · {b.phone} · {b.email}</p>
                   <p>{b.services.join(", ")} with {b.staffName} ({b.minutes} mins)</p>
-                  <p>{PAY[b.payment]} · Ref {b.id}{b.status === "declined" || b.status === "cancelled" || b.status === "completed" ? ` · ${b.status === "completed" ? "done" : b.status}` : ""}</p>
+                  <p>{b.paidPence ? (b.refunded ? "Deposit refunded" : `£${b.paidPence / 100} deposit paid online`) : PAY[b.payment]} · Ref {b.id}{b.status === "declined" || b.status === "cancelled" || b.status === "completed" ? ` · ${b.status === "completed" ? "done" : b.status}` : ""}</p>
                 </div>
                 <div className="owner-actions">
                   {(b.status === "new" || (b.status === "confirmed" && b.staffName === "Anyone available")) && (
@@ -86,6 +87,7 @@ export default function Bookings({ initial, today, team }: { initial: Booking[];
                     <button type="button" className="btn" disabled={busy} onClick={() => act(b, "declined", "Declined. Now tell the customer.")}>Decline</button>
                   </>}
                   {b.date >= today && b.status === "confirmed" && <button type="button" className="btn" disabled={busy} onClick={() => window.confirm(`Cancel ${b.name}'s booking?`) && act(b, "cancelled", "Cancelled. Now tell the customer.")}>Cancel booking</button>}
+                  {b.paidPence && !b.refunded && (b.status === "declined" || b.status === "cancelled") ? <button type="button" className="btn btn-primary" disabled={busy} onClick={() => window.confirm(`Send £${b.paidPence! / 100} back to ${b.name}?`) && send("PATCH", `id=${b.id}&refund=1`, "Deposit refunded.")}>Refund deposit</button> : null}
                   <a className="btn" href={whatsapp(b)} target="_blank" rel="noopener noreferrer">WhatsApp</a>
                   <a className="btn" href={`tel:${b.phone.replace(/[^0-9+]/g, "")}`}>Call</a>
                   {((b.date < today && b.status !== "confirmed") || b.status === "declined" || b.status === "cancelled" || b.status === "completed") && <button type="button" className="btn" disabled={busy} onClick={() => window.confirm("Delete this record for good?") && send("DELETE", `id=${b.id}`, "Deleted.")}>Delete</button>}

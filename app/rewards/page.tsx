@@ -3,6 +3,8 @@ import { getPackages } from "@/lib/customers";
 import { pounds } from "@/lib/staff-types";
 import { PERIODS, REFERRAL_POINTS } from "@/lib/package-types";
 
+import { paymentsOn } from "@/lib/stripe";
+
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Membership & Rewards | OGBE Barbers & Salon" };
 
@@ -10,6 +12,7 @@ export default async function RewardsPage() {
   const all = (await getPackages().catch(() => [])).filter((p) => p.visible);
   const plans = all.filter((p) => p.kind === "membership").sort((a, b) => b.pricePence - a.pricePence);
   const rewards = all.filter((p) => p.kind === "reward").sort((a, b) => a.points - b.points);
+  const online = await paymentsOn();
   return (
     <div className="content-page-container">
       <div className="section-header">
@@ -28,11 +31,11 @@ export default async function RewardsPage() {
               <h3>{p.name}</h3>
               <p className="package-price">{pounds(p.pricePence)} {PERIODS[p.period]}</p>
               <p className="package-details">{p.details}</p>
-              <Link href="/account" className="btn btn-primary">Ask to join</Link>
+              <Link href="/account" className="btn btn-primary">{online ? "Join" : "Ask to join"}</Link>
             </div>
           ))}
         </div>
-        {plans.length > 0 && <p className="hint">You pay at the salon. Your membership starts once the salon confirms it.</p>}
+        {plans.length > 0 && <p className="hint">{online ? "Pay by card and your membership starts straight away. It renews automatically until you cancel in My account." : "You pay at the salon. Your membership starts once the salon confirms it."}</p>}
       </section>
 
       <section className="booking-group">

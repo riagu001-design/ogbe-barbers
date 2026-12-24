@@ -4,7 +4,7 @@ export type Package = {
   points: number; // rewards
 };
 export type PointLine = { id: string; date: string; points: number; note: string };
-export type Membership = { packageId: string; name: string; status: "requested" | "active"; since: string; until: string };
+export type Membership = { packageId: string; name: string; status: "requested" | "active"; since: string; until: string; subscriptionId?: string; ending?: boolean };
 export type PublicCustomer = { id: string; name: string; email: string; phone: string; points: PointLine[]; membership: Membership | null; number: string; since: string; photo: string };
 
 export const REFERRAL_POINTS = 50;

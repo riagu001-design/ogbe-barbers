@@ -44,6 +44,7 @@ export default function Dashboard({ team, meId, name, today, bookings, open, ent
       <section className="booking-group">
         <h2>Your bookings ({list.length})</h2>
         {!list.length && <p>No bookings with you at the moment.</p>}
+        {list.some((b) => b.paidPence && !b.refunded && b.status !== "completed") && <p className="hint">Deposit paid online: {list.filter((b) => b.paidPence && !b.refunded && b.status !== "completed").map((b) => `${b.name} (£${b.paidPence! / 100})`).join(", ")}. Take it off what they pay, and record the full price.</p>}
         <ul className="owner-list">
           {list.map((b) => (
             <li key={b.id} className="admin-card">

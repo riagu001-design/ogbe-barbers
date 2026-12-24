@@ -4,6 +4,8 @@ import { alertOwner } from "@/lib/alert";
 import { changeBookings, getBookings } from "@/lib/bookings";
 import { clashes, slotsFor, type Booking } from "@/lib/booking-types";
 import { calculateDepositPence } from "@/lib/deposit";
+import { checkout } from "@/lib/payments";
+import { DEPOSIT_PENCE, paymentsOn } from "@/lib/stripe";
 import { allServices } from "@/lib/services";
 import { getHours } from "@/lib/staff";
 import { works } from "@/lib/staff-types";
@@ -66,11 +68,22 @@ export async function POST(req: Request) {
     const customer = await currentCustomer().catch(() => null);
     if (customer) booking.customerId = customer.id;
 
-    await changeBookings((list) => {
+    const check = (list: Booking[]) => {
       const waiting = list.filter((b) => b.status === "new");
       const digits = (p: string) => p.replace(/\D/g, "").slice(-10);
       if (waiting.filter((b) => digits(b.phone) === digits(phone)).length >= 3 || waiting.length >= 200) throw new Refused("We already have requests waiting. Please call 07501 774197.");
       if (clashes(list, staffId, date, time, minutes)) throw new Refused("That time has just been taken. Please choose another.");
+    };
+    if (await paymentsOn()) {
+      // The request is only sent to the salon once the deposit is paid.
+      check(await getBookings());
+      booking.payment = "deposit";
+      booking.depositPence = DEPOSIT_PENCE;
+      const url = await checkout({ kind: "booking", booking }, { name: "OGBE booking deposit", details: `${booking.services.join(", ")} on ${date} at ${time}`, pence: DEPOSIT_PENCE, email, back: "/book" });
+      return NextResponse.json({ url });
+    }
+    await changeBookings((list) => {
+      check(list);
       return [...list, booking];
     });
     await alertOwner(booking);

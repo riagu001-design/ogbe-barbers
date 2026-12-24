@@ -4,6 +4,7 @@ import { addDays, ukNow } from "@/lib/booking-types";
 import { addPoints, deleteCustomer, editPackages, getCustomers, getPackages, redeem, resetPassword, setMembership } from "@/lib/customers";
 import type { Package } from "@/lib/package-types";
 import { caught, fail } from "@/lib/respond";
+import { cancelSubscription } from "@/lib/payments";
 
 export async function POST(req: Request) {
   if (!(await signedIn())) return fail("Please sign in again.", 401);
@@ -32,7 +33,10 @@ export async function POST(req: Request) {
         const plan = (await getPackages()).find((p) => p.id === person.membership!.packageId);
         const days = plan?.period === "year" ? 365 : plan?.period === "month" ? 30 : 0;
         await setMembership(id, { ...person.membership, status: "active", since: today, until: days ? addDays(today, days) : "" });
-      } else if (body.action === "end") await setMembership(id, null);
+      } else if (body.action === "end") {
+        await cancelSubscription(person.membership?.subscriptionId);
+        await setMembership(id, null);
+      }
       else if (body.action === "redeem") {
         const reward = (await getPackages()).find((p) => p.id === body.packageId && p.kind === "reward");
         if (!reward) return fail("That reward no longer exists.");
@@ -42,7 +46,10 @@ export async function POST(req: Request) {
         if (!points || Math.abs(points) > 10_000) return fail("Enter a number of points.");
         await addPoints(id, { id: `m-${crypto.randomUUID()}`, date: today, points, note: "Added by the salon" });
       } else if (body.action === "password") await resetPassword(id, String(body.password ?? ""));
-      else if (body.action === "remove") await deleteCustomer(id);
+      else if (body.action === "remove") {
+        await cancelSubscription(person.membership?.subscriptionId);
+        await deleteCustomer(id);
+      }
       else return fail("Unknown action.");
     }
     return NextResponse.json({ ok: true });

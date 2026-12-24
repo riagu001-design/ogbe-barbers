@@ -10,7 +10,7 @@ import { shrink } from "../components/shrink";
 
 type Visit = { id: string; date: string; time: string; services: string[]; staffName: string; status: string };
 
-export default function Account({ me, packages, bookings, today }: { me: PublicCustomer | null; packages: Package[]; bookings: Visit[]; today: string }) {
+export default function Account({ me, packages, bookings, today, online = false }: { online?: boolean; me: PublicCustomer | null; packages: Package[]; bookings: Visit[]; today: string }) {
   const router = useRouter();
   const [mode, setMode] = useState<"signup" | "login">("signup");
   const [form, setForm] = useState({ name: "", email: "", phone: "", password: "", friend: "", website: "" });
@@ -96,6 +96,16 @@ export default function Account({ me, packages, bookings, today }: { me: PublicC
     </div>
   );
 
+  const pay = async (packageId: string) => {
+    setBusy(true);
+    setMessage("");
+    const res = await fetch("/api/checkout/membership", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ packageId }) }).catch(() => null);
+    const data = await res?.json().catch(() => null);
+    if (data?.url) return window.location.assign(data.url);
+    setBusy(false);
+    setMessage(data?.error ?? "The payment page did not open. Please try again.");
+  };
+
   const points = balance(me);
   const plans = packages.filter((p) => p.kind === "membership");
   const rewards = packages.filter((p) => p.kind === "reward").sort((a, b) => a.points - b.points);
@@ -145,16 +155,18 @@ export default function Account({ me, packages, bookings, today }: { me: PublicC
         <h2>Membership</h2>
         {m && <div className="admin-card">
           <h3>{m.name}</h3>
-          <p>{m.status === "requested" ? "Requested. Pay at the salon and we will start it." : m.until && m.until < today ? `Ended ${day(m.until)}. Renew at the salon.` : m.until ? `Active until ${day(m.until)}.` : "Active."}</p>
+          <p>{m.status === "requested" ? "Requested. Pay at the salon and we will start it." : m.until && m.until < today ? `Ended ${day(m.until)}. Renew at the salon.` : m.subscriptionId ? (m.ending ? `Cancelled. Yours until ${day(m.until)}.` : `Active. Renews ${day(m.until)}.`) : m.until ? `Active until ${day(m.until)}.` : "Active."}</p>
+          {m.subscriptionId && !m.ending && <button type="button" className="btn" disabled={busy} onClick={() => window.confirm("Cancel your membership? You keep it until the date shown and are not charged again.") && send({ action: "leave" }, "Membership cancelled. You will not be charged again.")}>Cancel membership</button>}
           {m.status === "requested" && <button type="button" className="btn" disabled={busy} onClick={() => send({ action: "leave" }, "Request cancelled.")}>Cancel request</button>}
         </div>}
+        {online && <p className="hint">Paid by card on Stripe&rsquo;s secure page. Monthly and yearly plans renew automatically until you cancel here.</p>}
         {(!m || m.status === "requested") && <div className="values-grid">
           {plans.filter((p) => p.id !== m?.packageId).map((p) => (
             <div className="value-card" key={p.id}>
               <h3>{p.name}</h3>
               <p className="package-price">{pounds(p.pricePence)} {PERIODS[p.period]}</p>
               <p className="package-details">{p.details}</p>
-              <button type="button" className="btn btn-primary" disabled={busy} onClick={() => send({ action: "join", packageId: p.id }, "Request sent. Pay at the salon to start it.")}>Ask to join</button>
+              <button type="button" className="btn btn-primary" disabled={busy} onClick={() => online ? pay(p.id) : send({ action: "join", packageId: p.id }, "Request sent. Pay at the salon to start it.")}>{online ? "Join and pay" : "Ask to join"}</button>
             </div>
           ))}
         </div>}
