@@ -333,8 +333,9 @@ body:has(.booking-card) .rd-bar { display: none; }
 }
 .apply-card{max-width:640px;margin:40px auto 0;scroll-margin-top:110px}.apply-card h2{margin-top:0}.apply-card .form-group{margin-bottom:18px}.apply-card textarea{resize:vertical}.apply-note{color:var(--soft);font-size:.95rem}.apply-error{color:#ffb4a8;font-weight:600}
 .applications .job-card{margin-bottom:16px;overflow-wrap:anywhere}.applications .job-card p{flex:none;white-space:pre-wrap}.applications .q-acts{margin-left:0}
-.gallery-uploads,.gallery-main-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:16px;max-width:1080px;margin:0 auto 16px}
-.gallery-uploads figure{margin:0}.gallery-uploads img,.gallery-item-card img{display:block;width:100%;aspect-ratio:1;object-fit:cover}.gallery-uploads figcaption{padding:8px 0}
-.gallery-main-grid .gallery-item-card:first-child{grid-column:auto}.gallery-main-grid h3{font-size:1.05rem}.gallery-main-grid .gallery-desc p{font-size:.92rem}
-@media (max-width:760px){.gallery-uploads,.gallery-main-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.gallery-uploads{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:0 auto 48px}
+.gallery-uploads figure{margin:0}.gallery-uploads img{display:block;width:100%;aspect-ratio:1;object-fit:cover}.gallery-uploads figcaption{padding:8px 0}
+.gallery-uploads figcaption{font-size:.92rem;overflow-wrap:anywhere}
+@media (max-width:1000px){.gallery-uploads{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:760px){.gallery-uploads{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
 .gallery-thumb{display:block;width:100%;max-width:260px;aspect-ratio:4/3;object-fit:cover;margin-bottom:12px}.gallery-caption label{display:grid;gap:6px;font-weight:600}
