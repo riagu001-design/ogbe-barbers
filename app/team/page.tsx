@@ -5,6 +5,8 @@ import { getTeam } from "@/lib/team";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "Our barbers and stylists | OGBE Barbers & Salon", description: "Meet the OGBE barbers and stylists in Walsall and book the one you want.", alternates: { canonical: "/team" } };
+
 export default async function TeamPage() {
   const team = (await getTeam()).filter((m) => m.visible);
   const saved = await getHours().catch(() => ({}) as Awaited<ReturnType<typeof getHours>>);

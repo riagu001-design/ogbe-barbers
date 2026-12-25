@@ -1,7 +1,7 @@
 import "server-only";
 import nodemailer from "nodemailer";
 import { cardImage } from "./card-image";
-import type { Booking } from "./booking-types";
+import { longDate, type Booking } from "./booking-types";
 import type { GiftCard } from "./giftcard-types";
 import { SITE } from "./stripe";
 
@@ -48,8 +48,8 @@ export async function emailBooking(b: Booking) {
     await sender().sendMail({
       from: { name: "OGBE Barbers & Salon", address: user() },
       to: b.email,
-      subject: `Booking confirmed: ${b.date} at ${b.time}`,
-      text: `Hello ${b.name},\n\nYour booking is confirmed.\n\n${b.services.join(", ")} with ${b.staffName}\n${new Date(`${b.date}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })} at ${b.time}\nDeposit paid: £${(b.paidPence ?? 0) / 100}. Pay the rest in the salon.\nReference: ${b.id}\n\nOGBE Barbers & Salon, 14-16 Bridge Street, Walsall, WS1 1HP\nTo change or cancel, call 07501 774197.`
+      subject: `Booking confirmed: ${longDate(b.date)} at ${b.time}`,
+      text: `Hello ${b.name},\n\nYour booking is confirmed.\n\n${b.services.join(", ")} with ${b.staffName}\n${longDate(b.date)} at ${b.time}\nDeposit paid: £${(b.paidPence ?? 0) / 100}. Pay the rest in the salon.\nReference: ${b.id}\n\nOGBE Barbers & Salon, 14-16 Bridge Street, Walsall, WS1 1HP\nTo change or cancel, call 07501 774197.`
     });
     return true;
   } catch (e) {

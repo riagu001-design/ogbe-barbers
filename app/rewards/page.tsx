@@ -6,7 +6,7 @@ import { PERIODS, REFERRAL_POINTS } from "@/lib/package-types";
 import { paymentsOn } from "@/lib/stripe";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Membership & Rewards | OGBE Barbers & Salon" };
+export const metadata = { title: "Membership and rewards | OGBE Barbers & Salon", description: "Monthly membership packages and reward points at OGBE, Walsall.", alternates: { canonical: "/rewards" } };
 
 export default async function RewardsPage() {
   const all = (await getPackages().catch(() => [])).filter((p) => p.visible);

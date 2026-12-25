@@ -6,6 +6,8 @@ import BookingForm from "./BookingForm";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "Book online | OGBE Barbers & Salon", description: "Choose a service, barber and time. A £5 deposit confirms your booking.", alternates: { canonical: "/book" } };
+
 export default async function BookingPage() {
   const team = (await getTeam()).filter((m) => m.visible);
   const me = await currentCustomer().catch(() => null);

@@ -4,6 +4,7 @@ import SiteHeader from "./components/SiteHeader";
 import CookieBanner from "./components/CookieBanner";
 
 export const metadata = {
+  metadataBase: new URL("https://ogbebarber.co.uk"),
   title: "OGBE Barbers & Salon | Barber & Hair Salon in Walsall",
   description: "Barbershop and hair salon at 14-16 Bridge Street, Walsall WS1 1HP. Skin fades, beard grooming, braids, locs and gift cards. Appointments and walk-ins welcome.",
   manifest: "/manifest.webmanifest",

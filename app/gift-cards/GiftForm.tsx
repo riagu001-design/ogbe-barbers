@@ -92,7 +92,7 @@ export default function GiftForm({ online, test, byEmail }: { online: boolean; t
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Samuel Ade"
+                  aria-label="Recipient's full name" placeholder="e.g. Samuel Ade"
                   value={recipientName}
                   onChange={(e) => setRecipientName(e.target.value)}
                   className="input-field"
@@ -104,7 +104,7 @@ export default function GiftForm({ online, test, byEmail }: { online: boolean; t
                 <input
                   type="email"
                   required
-                  placeholder="recipient@example.com"
+                  aria-label="Recipient's email address" placeholder="recipient@example.com"
                   value={recipientEmail}
                   onChange={(e) => setRecipientEmail(e.target.value)}
                   className="input-field"
@@ -116,7 +116,7 @@ export default function GiftForm({ online, test, byEmail }: { online: boolean; t
                 <input
                   type="text"
                   required
-                  placeholder="Your name"
+                  aria-label="Your name" placeholder="Your name"
                   value={senderName}
                   onChange={(e) => setSenderName(e.target.value)}
                   className="input-field"
@@ -137,6 +137,7 @@ export default function GiftForm({ online, test, byEmail }: { online: boolean; t
                 <label>Personal Message (Included with Voucher)</label>
                 <textarea
                   rows={2}
+                  aria-label="Personal message"
                   placeholder="Happy Birthday! Enjoy your VIP cut and grooming session at OGBE."
                   value={personalMessage}
                   onChange={(e) => setPersonalMessage(e.target.value)}

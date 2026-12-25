@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+export const metadata = { title: "About us | OGBE Barbers & Salon", description: "OGBE Barbers & Salon on Bridge Street, Walsall: who we are and what we do.", alternates: { canonical: "/about" } };
+
 export default function AboutPage() {
   return (
     <div className="content-page-container">
@@ -58,7 +60,7 @@ export default function AboutPage() {
         </div>
         <div className="value-card">
           <h3>Appointments &amp; Walk-Ins</h3>
-          <p>Book online with zero double-booking risk, or walk right in off Bridge Street. Everyone is welcome.</p>
+          <p>Book online with a £5 deposit to confirm your time, or walk right in off Bridge Street. Everyone is welcome.</p>
         </div>
       </div>
 

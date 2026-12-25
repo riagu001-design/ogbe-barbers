@@ -1,3 +1,5 @@
+export const metadata = { title: "Contact and opening hours | OGBE Barbers & Salon", description: "Address, telephone, WhatsApp and opening hours for OGBE Barbers & Salon, Walsall.", alternates: { canonical: "/contact" } };
+
 export default function ContactPage() {
   return (
     <div className="content-page-container">

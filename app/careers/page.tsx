@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+export const metadata = { title: "Careers | OGBE Barbers & Salon", description: "Work at OGBE Barbers & Salon in Walsall.", alternates: { canonical: "/careers" } };
+
 export default function CareersPage() {
   const jobs = [
     { title: "Master Barber / Fader", type: "Full-Time or Chair Rental", req: "Experienced in skin fades, beard sculpting & shape-ups. Strong client rapport." },

@@ -42,3 +42,5 @@ export function freeStaff(list: Booking[], ids: string[], canWork: (id: string) 
   const load = (id: string) => list.filter((b) => b.staffId === id && b.date === date && (b.status === "confirmed" || b.status === "completed")).length;
   return ids.filter((id) => canWork(id) && !clashes(list, id, date, time, minutes)).sort((a, b) => load(a) - load(b))[0];
 }
+
+export const longDate = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });

@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+export const metadata = { title: "Gallery | OGBE Barbers & Salon", description: "Pictures inside OGBE Barbers & Salon, 14-16 Bridge Street, Walsall.", alternates: { canonical: "/gallery" } };
+
 export default function GalleryPage() {
   const galleryItems = [
     { src: "/images/hero.jpeg", title: "The Salon Floor", desc: "Arched mirrors under honeycomb lighting." },

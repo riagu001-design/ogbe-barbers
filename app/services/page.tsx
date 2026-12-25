@@ -4,6 +4,8 @@ import { getServicePhotos } from "@/lib/service-photos";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "Prices and services | OGBE Barbers & Salon", description: "Haircuts, beards, braids, cornrows, twists and locs with prices and times, in Walsall.", alternates: { canonical: "/services" } };
+
 export default async function ServicesPage() {
   const photos = await getServicePhotos().catch(() => ({}) as Record<string, string>);
   return (

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { Face } from "@/app/components/QueueFields";
 import { BOOKING_DEPOSIT_PENCE, ServiceItem } from "@/lib/deposit";
 import { allServices } from "@/lib/services";
-import { addDays, slotsFor, ukNow } from "@/lib/booking-types";
+import { addDays, longDate, slotsFor, ukNow } from "@/lib/booking-types";
 
 const TABS = ["Barbering", "Cornrows & weaving", "Braids & twists", "Men's styles", "Children", "Extras"];
 const TAB_OF: Record<string, string> = {
@@ -256,7 +256,7 @@ export default function BookingForm({ me, staff, online, test, booked }: { booke
                 <p><strong>Selected Services:</strong> {selectedServices.map((s) => s.name).join(", ")}</p>
                 <p><strong>Estimated Total Duration:</strong> {totalDuration} minutes</p>
                 <p><strong>{online ? "Deposit to pay now" : "Deposit"}:</strong> £{(totalDepositPence / 100).toFixed(2)}</p>
-                <p><strong>Appointment Time:</strong> {selectedDate} at {selectedTime}</p>
+                <p><strong>Appointment Time:</strong> {selectedDate && longDate(selectedDate)} at {selectedTime}</p>
               </div>
 
               <div className="contact-form-grid">
@@ -265,7 +265,7 @@ export default function BookingForm({ me, staff, online, test, booked }: { booke
                   <input
                     type="text"
                     required
-                    placeholder="Your name"
+                    aria-label="Full name" autoComplete="name" placeholder="Your name"
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     className="input-field"
@@ -276,7 +276,7 @@ export default function BookingForm({ me, staff, online, test, booked }: { booke
                   <input
                     type="tel"
                     required
-                    placeholder="07…"
+                    aria-label="Telephone" autoComplete="tel" placeholder="07…"
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
                     className="input-field"
@@ -287,7 +287,7 @@ export default function BookingForm({ me, staff, online, test, booked }: { booke
                   <input
                     type="email"
                     required
-                    placeholder="name@example.com"
+                    aria-label="Email address" autoComplete="email" placeholder="name@example.com"
                     value={customerEmail}
                     onChange={(e) => setCustomerEmail(e.target.value)}
                     className="input-field"
@@ -357,12 +357,12 @@ export default function BookingForm({ me, staff, online, test, booked }: { booke
           <h2>Request sent</h2>
           <p>Your reference is <strong>{reference}</strong>. Your appointment is not booked until the salon confirms it by phone or WhatsApp. Questions: 07501 774197.</p>
           <div className="ticket-details">
-            <p><strong>Date and time:</strong> {selectedDate} at {selectedTime}</p>
+            <p><strong>Date and time:</strong> {selectedDate && longDate(selectedDate)} at {selectedTime}</p>
             <p><strong>Services:</strong> {selectedServices.map((s) => s.name).join(", ")}</p>
             <p><strong>Name:</strong> {customerName}</p>
           </div>
           <div className="actions">
-            <a className="btn btn-primary" target="_blank" rel="noopener noreferrer" href={`https://wa.me/447501774197?text=${encodeURIComponent(`Hello OGBE, I have sent booking request ${reference} for ${selectedDate} at ${selectedTime}.`)}`}>Message us on WhatsApp</a>
+            <a className="btn btn-primary" target="_blank" rel="noopener noreferrer" href={`https://wa.me/447501774197?text=${encodeURIComponent(`Hello OGBE, I have sent booking request ${reference} for ${longDate(selectedDate)} at ${selectedTime}.`)}`}>Message us on WhatsApp</a>
             <a className="btn" href="/">Back to home</a>
           </div>
         </div>

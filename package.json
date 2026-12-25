@@ -9,10 +9,9 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "@prisma/client": "^6.1.0",
     "aws4fetch": "^1.0.20",
     "next": "^15.1.0",
-    "nodemailer": "^7.0.13",
+    "nodemailer": "^11.2.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "server-only": "^0.0.1"
@@ -22,7 +21,6 @@
     "@types/nodemailer": "^8.0.2",
     "@types/react": "^19.0.2",
     "@types/react-dom": "^19.0.2",
-    "prisma": "^6.1.0",
     "typescript": "^5.7.2"
   }
 }
