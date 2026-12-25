@@ -1,14 +1,8 @@
-import Link from "next/link";
+import Apply from "./Apply";
 
 export const metadata = { title: "Careers | OGBE Barbers & Salon", description: "Work at OGBE Barbers & Salon in Walsall.", alternates: { canonical: "/careers" } };
 
 export default function CareersPage() {
-  const jobs = [
-    { title: "Master Barber / Fader", type: "Full-Time / Commission", req: "Experienced in skin fades, beard sculpting & shape-ups. Strong client rapport." },
-    { title: "Lead Braider & Natural Hair Stylist", type: "Full-Time / Commission", req: "Proficiency in knotless braids, cornrows, twists and loc maintenance." },
-    { title: "Salon Receptionist & Front-of-House", type: "Part-Time", req: "Professional customer service, booking management and walk-in coordination." }
-  ];
-
   return (
     <div className="content-page-container">
       <div className="section-header">
@@ -24,18 +18,7 @@ export default function CareersPage() {
         </p>
       </div>
 
-      <div className="jobs-grid">
-        {jobs.map((job, idx) => (
-          <div key={idx} className="job-card">
-            <span className="badge">{job.type}</span>
-            <h3>{job.title}</h3>
-            <p>{job.req}</p>
-            <a href="mailto:ogbebarbers@gmail.com?subject=Application for OGBE Position" className="btn btn-outline" style={{ marginTop: "1rem" }}>
-              Apply Now
-            </a>
-          </div>
-        ))}
-      </div>
+      <Apply />
     </div>
   );
 }

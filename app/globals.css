@@ -331,3 +331,5 @@ body:has(.booking-card) .rd-bar { display: none; }
   .service-tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 8px; }
   .service-tab { flex: none; white-space: nowrap; }
 }
+.apply-card{max-width:640px;margin:40px auto 0;scroll-margin-top:110px}.apply-card h2{margin-top:0}.apply-card .form-group{margin-bottom:18px}.apply-card textarea{resize:vertical}.apply-note{color:var(--soft);font-size:.95rem}.apply-error{color:#ffb4a8;font-weight:600}
+.applications .job-card{margin-bottom:16px;overflow-wrap:anywhere}.applications .job-card p{flex:none;white-space:pre-wrap}.applications .q-acts{margin-left:0}
