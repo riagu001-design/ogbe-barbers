@@ -27,6 +27,7 @@ export default function List({ initial }: { initial: Application[] }) {
           <h3>{a.name}</h3>
           <strong>{a.job}</strong>
           <p><a href={`tel:${a.phone.replace(/[^0-9+]/g, "")}`}>{a.phone}</a><br /><a href={`mailto:${a.email}`}>{a.email}</a></p>
+          {a.social && <p>Social media: {a.social}</p>}
           <p>{a.about}</p>
           <div className="q-acts">
             {a.cv && <a className="btn" href={`/api/admin/applications?cv=${a.id}`}>Download CV</a>}

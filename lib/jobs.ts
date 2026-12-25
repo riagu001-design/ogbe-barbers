@@ -7,4 +7,4 @@ export const JOBS = [
 
 export const CV_LIMIT = 3 * 1024 * 1024;
 
-export type Application = { id: string; created: string; job: string; name: string; phone: string; email: string; about: string; cv?: { key: string; name: string } };
+export type Application = { id: string; created: string; job: string; name: string; phone: string; email: string; about: string; social?: string; cv?: { key: string; name: string } };

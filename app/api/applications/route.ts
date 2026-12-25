@@ -27,14 +27,14 @@ export async function POST(req: Request) {
     if (!form) return fail("Please fill in the form again.");
     const text = (k: string, max: number) => String(form.get(k) ?? "").trim().slice(0, max);
     if (text("website", 10)) return fail("Request refused."); // hidden field only bots fill in
-    const job = text("job", 80), name = text("name", 80), phone = text("phone", 20), email = text("email", 120), about = text("about", 2000);
+    const job = text("job", 80), name = text("name", 80), phone = text("phone", 20), email = text("email", 120), about = text("about", 2000), social = text("social", 200);
     if (!JOBS.some((j) => j.title === job)) return fail("Please choose a job.");
     if (name.length < 2) return fail("Please enter your name.");
     if (!/^\+?[0-9 ()-]{10,20}$/.test(phone)) return fail("Please enter a full telephone number.");
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail("Please enter a valid email address.");
     if (about.length < 10) return fail("Please tell us a little about your experience.");
 
-    const application: Application = { id: crypto.randomUUID(), created: new Date().toISOString(), job, name, phone, email, about };
+    const application: Application = { id: crypto.randomUUID(), created: new Date().toISOString(), job, name, phone, email, about, ...(social && { social }) };
 
     const file = form.get("cv");
     let bytes: Uint8Array<ArrayBuffer> | null = null;
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
     }
     await emailOwner(
       `Job application: ${job} from ${name}`,
-      `${name} applied for ${job}.\nPhone: ${phone}\nEmail: ${email}\n\n${about}\n\n${application.cv ? "A CV was attached. " : ""}See it here: https://ogbebarber.co.uk/admin/applications`
+      `${name} applied for ${job}.\nPhone: ${phone}\nEmail: ${email}\n${social ? `Social media: ${social}\n` : ""}\n${about}\n\n${application.cv ? "A CV was attached. " : ""}See it here: https://ogbebarber.co.uk/admin/applications`
     );
     return NextResponse.json({ ok: true });
   } catch (e) {

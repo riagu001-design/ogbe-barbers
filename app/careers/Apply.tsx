@@ -74,6 +74,10 @@ export default function Apply() {
                 <input id="a-email" name="email" type="email" className="input-field" autoComplete="email" required maxLength={120} />
               </div>
               <div className="form-group">
+                <label htmlFor="a-social">Social media handle (optional)</label>
+                <input id="a-social" name="social" className="input-field" placeholder="For example, Instagram @yourname" autoCapitalize="none" autoCorrect="off" maxLength={200} />
+              </div>
+              <div className="form-group">
                 <label htmlFor="a-about">Your experience</label>
                 <textarea id="a-about" name="about" className="input-field" rows={5} required minLength={10} maxLength={2000} />
               </div>
