@@ -3,9 +3,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-const main = [["/services", "Services"], ["/team", "Team"], ["/queue", "Queue"], ["/gallery", "Gallery"], ["/rewards", "Membership"], ["/contact", "Visit"]];
+const main = [["/services", "Services"], ["/team", "Team"], ["/queue", "Queue"], ["/gallery", "Gallery"], ["/rewards", "Membership"], ["/contact", "Visit"], ["/careers", "Careers"]];
 const side = [["/gift-cards", "Gift cards"], ["/account", "My account"], ["/staff", "Staff login"]];
-const more = [["/about", "About"], ["/careers", "Careers"]];
+const more = [["/about", "About"]];
 
 export default function SiteHeader() {
   const [open, setOpen] = useState(false);
