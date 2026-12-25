@@ -23,7 +23,7 @@ export default async function PaidPage({ searchParams }: { searchParams: Promise
         </>}
         {paid?.kind === "booking" && <>
           <h1>{booking?.status === "confirmed" ? "Booking confirmed" : "Deposit paid"}</h1>
-          <p>{booking && <>Your reference is <strong>{booking.id}</strong>. </>}{booking?.status === "confirmed" ? "Your time is reserved. To change or cancel, call 07501 774197." : "Your appointment is not booked until the salon confirms it by phone or WhatsApp. If the salon cannot take it, your deposit is refunded."}</p>
+          <p>{booking && <>Your reference is <strong>{booking.id}</strong>. </>}{booking?.status === "confirmed" ? "Your time is reserved. To change or cancel, call 07501 774197 at least 24 hours before. With less notice the deposit is not refunded." : "Your appointment is not booked until the salon confirms it by phone or WhatsApp. If the salon cannot take it, your deposit is refunded."}</p>
           {booking && <div className="ticket-details">
             <p><strong>Date and time:</strong> {longDate(booking.date)} at {booking.time}</p>
             <p><strong>Services:</strong> {booking.services.join(", ")}</p>

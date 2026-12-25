@@ -49,7 +49,7 @@ export async function emailBooking(b: Booking) {
       from: { name: "OGBE Barbers & Salon", address: user() },
       to: b.email,
       subject: `Booking confirmed: ${longDate(b.date)} at ${b.time}`,
-      text: `Hello ${b.name},\n\nYour booking is confirmed.\n\n${b.services.join(", ")} with ${b.staffName}\n${longDate(b.date)} at ${b.time}\nDeposit paid: £${(b.paidPence ?? 0) / 100}. Pay the rest in the salon.\nReference: ${b.id}\n\nOGBE Barbers & Salon, 14-16 Bridge Street, Walsall, WS1 1HP\nTo change or cancel, call 07501 774197.`
+      text: `Hello ${b.name},\n\nYour booking is confirmed.\n\n${b.services.join(", ")} with ${b.staffName}\n${longDate(b.date)} at ${b.time}\nDeposit paid: £${(b.paidPence ?? 0) / 100}. Pay the rest in the salon.\nReference: ${b.id}\n\nOGBE Barbers & Salon, 14-16 Bridge Street, Walsall, WS1 1HP\nTo change or cancel, call 07501 774197.\nCancel at least 24 hours before your appointment and your £5 deposit is refunded. With less notice, or if you do not turn up, it is not refunded.`
     });
     return true;
   } catch (e) {

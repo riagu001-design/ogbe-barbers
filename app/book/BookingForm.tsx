@@ -332,7 +332,7 @@ export default function BookingForm({ me, staff, online, test, booked }: { booke
 
               <div className="policy-agreement">
                 <p>
-                  <strong>Changes:</strong> call the salon on 07501 774197 to cancel or reschedule.
+                  <strong>Changes:</strong> call the salon on 07501 774197 to cancel or reschedule. Cancel at least 24 hours before your appointment and your £5 deposit is refunded. With less notice, or if you do not turn up, it is not refunded.
                 </p>
               </div>
 
