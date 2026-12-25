@@ -1,10 +1,12 @@
 import Apply from "./Apply";
+import BgVideo from "./BgVideo";
 
 export const metadata = { title: "Careers | OGBE Barbers & Salon", description: "Work at OGBE Barbers & Salon in Walsall.", alternates: { canonical: "/careers" } };
 
 export default function CareersPage() {
   return (
     <div className="content-page-container">
+      <BgVideo />
       <div className="section-header">
         <span className="badge">JOIN THE MOVEMENT</span>
         <h1>Careers at OGBE</h1>
