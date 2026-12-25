@@ -4,7 +4,7 @@ export const metadata = { title: "Careers | OGBE Barbers & Salon", description: 
 
 export default function CareersPage() {
   const jobs = [
-    { title: "Master Barber / Fader", type: "Full-Time or Chair Rental", req: "Experienced in skin fades, beard sculpting & shape-ups. Strong client rapport." },
+    { title: "Master Barber / Fader", type: "Full-Time / Commission", req: "Experienced in skin fades, beard sculpting & shape-ups. Strong client rapport." },
     { title: "Lead Braider & Natural Hair Stylist", type: "Full-Time / Commission", req: "Proficiency in knotless braids, cornrows, twists and loc maintenance." },
     { title: "Salon Receptionist & Front-of-House", type: "Part-Time", req: "Professional customer service, booking management and walk-in coordination." }
   ];
@@ -20,7 +20,7 @@ export default function CareersPage() {
       <div className="principle-banner">
         <h2>Why Build Your Career at 14–16 Bridge Street?</h2>
         <p>
-          We offer high walk-in footfall in central Walsall, transparent 66.67% commission splits or chair rental options, marketing support, and a luxury work environment.
+          We offer high walk-in footfall in central Walsall, marketing support and a luxury work environment. For barbers and stylists, every payment is divided into three: you keep two parts and the shop keeps one. Tax comes out of your share.
         </p>
       </div>
 
