@@ -333,3 +333,5 @@ body:has(.booking-card) .rd-bar { display: none; }
 }
 .apply-card{max-width:640px;margin:40px auto 0;scroll-margin-top:110px}.apply-card h2{margin-top:0}.apply-card .form-group{margin-bottom:18px}.apply-card textarea{resize:vertical}.apply-note{color:var(--soft);font-size:.95rem}.apply-error{color:#ffb4a8;font-weight:600}
 .applications .job-card{margin-bottom:16px;overflow-wrap:anywhere}.applications .job-card p{flex:none;white-space:pre-wrap}.applications .q-acts{margin-left:0}
+.gallery-uploads{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:clamp(16px,2.5vw,36px);margin-bottom:48px}.gallery-uploads figure{margin:0}.gallery-uploads img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}.gallery-uploads figcaption{padding:12px 0}
+.gallery-thumb{display:block;width:100%;max-width:260px;aspect-ratio:4/3;object-fit:cover;margin-bottom:12px}.gallery-caption label{display:grid;gap:6px;font-weight:600}

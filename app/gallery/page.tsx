@@ -1,13 +1,15 @@
 import Link from "next/link";
+import { getGallery } from "@/lib/gallery";
+import { starterPhotos } from "@/lib/gallery-types";
 
 export const metadata = { title: "Gallery | OGBE Barbers & Salon", description: "Pictures inside OGBE Barbers & Salon, 14-16 Bridge Street, Walsall.", alternates: { canonical: "/gallery" } };
 
-export default function GalleryPage() {
-  const galleryItems = [
-    { src: "/images/hero.jpeg", title: "The Salon Floor", desc: "Arched mirrors under honeycomb lighting." },
-    { src: "/images/salon-wide.jpeg", title: "The Stations", desc: "Gold slat walls, arch mirrors, and leather chairs." },
-    { src: "/images/salon-vertical.jpeg", title: "Signature Barber Chair", desc: "Hexagonal honeycomb ceiling illumination." }
-  ];
+export const dynamic = "force-dynamic";
+
+export default async function GalleryPage() {
+  const all = await getGallery().catch(() => starterPhotos);
+  const uploads = all.filter((p) => p.src.startsWith("/api/"));
+  const salon = all.filter((p) => !p.src.startsWith("/api/"));
 
   return (
     <div className="content-page-container">
@@ -17,17 +19,30 @@ export default function GalleryPage() {
         <p>A glimpse inside 14–16 Bridge Street, Walsall — where master grooming meets bespoke luxury.</p>
       </div>
 
-      <div className="gallery-main-grid">
-        {galleryItems.map((item, idx) => (
-          <div key={idx} className="gallery-item-card">
-            <img src={item.src} alt={item.title} />
-            <div className="gallery-desc">
-              <h3>{item.title}</h3>
-              <p>{item.desc}</p>
+      {uploads.length > 0 && (
+        <div className="gallery-uploads">
+          {uploads.map((p) => (
+            <figure key={p.src}>
+              <img src={p.src} alt={p.title || "Photo from OGBE Barbers & Salon"} loading="lazy" />
+              {p.title && <figcaption>{p.title}</figcaption>}
+            </figure>
+          ))}
+        </div>
+      )}
+
+      {salon.length > 0 && (
+        <div className="gallery-main-grid">
+          {salon.map((p) => (
+            <div key={p.src} className="gallery-item-card">
+              <img src={p.src} alt={p.title} />
+              <div className="gallery-desc">
+                <h3>{p.title}</h3>
+                <p>{p.desc}</p>
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       <div className="actions">
         <Link href="/book" className="btn btn-primary">Book Your Visit</Link>

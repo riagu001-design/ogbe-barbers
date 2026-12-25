@@ -56,6 +56,7 @@ export default function Bookings({ initial, today, team }: { initial: Booking[];
           <a className="btn" href="/admin/applications">Job applications</a>
           <a className="btn" href="/admin/gift-cards">Gift cards</a>
           <a className="btn" href="/admin/services">Service photos</a>
+          <a className="btn" href="/admin/gallery">Gallery photos</a>
           <a className="btn" href="/admin/team">Edit team</a>
           <a className="btn" href="/admin/video">Home page video</a>
         </div>

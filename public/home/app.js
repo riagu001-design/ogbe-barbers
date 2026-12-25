@@ -30,3 +30,12 @@ if(!v)c.hidden=false;c.onclick=e=>{const b=e.target.closest('[data-c]');if(!b)re
 
 // Owner's video: the section stays hidden until one has been uploaded at /admin/video
 fetch('/api/video').then(r=>r.json()).then(v=>{if(!v)return;const s=$('#video'),h=s.querySelector('h2');h.textContent=v.title;h.hidden=!v.title;s.querySelector('video').src=v.url;s.hidden=false;if(location.hash==='#video')s.scrollIntoView()}).catch(()=>{});
+
+// Owner's gallery photos (added at /admin/gallery), newest first. Up to six here; the rest are on /gallery.
+fetch('/api/gallery').then(r=>r.json()).then(list=>{if(!list)return;
+const box=$('.gallery .frames'),own=list.filter(p=>p.src.startsWith('/api/'));
+const kept=[...box.children].filter((f,i)=>list.some(p=>p.src===['/images/hero.jpeg','/images/salon-wide.jpeg'][i]));
+const added=own.slice(0,6).map(p=>{const f=document.createElement('figure'),i=new Image(),c=document.createElement('figcaption');f.className='frame up';i.src=p.src;i.alt=p.title||'Photo from OGBE Barbers & Salon';i.loading='lazy';f.append(i);if(p.title){const b=document.createElement('b');b.textContent=p.title;c.append(b);f.append(c)}return f});
+box.replaceChildren(...added,...kept);
+if(!box.children.length)$('#gallery').hidden=true;
+if(own.length>6){const a=document.createElement('a');a.className='btn line more';a.href='/gallery';a.textContent='See all photos';box.after(a)}}).catch(()=>{});
