@@ -21,11 +21,12 @@ export default async function PaidPage({ searchParams }: { searchParams: Promise
           <p>Please refresh this page in a minute. If it still shows, call 07501 774197 before paying again.</p>
         </>}
         {paid?.kind === "booking" && <>
-          <h1>Deposit paid</h1>
-          <p>{booking && <>Your reference is <strong>{booking.id}</strong>. </>}Your appointment is not booked until the salon confirms it by phone or WhatsApp. If the salon cannot take it, your deposit is refunded.</p>
+          <h1>{booking?.status === "confirmed" ? "Booking confirmed" : "Deposit paid"}</h1>
+          <p>{booking && <>Your reference is <strong>{booking.id}</strong>. </>}{booking?.status === "confirmed" ? "Your time is reserved. To change or cancel, call 07501 774197." : "Your appointment is not booked until the salon confirms it by phone or WhatsApp. If the salon cannot take it, your deposit is refunded."}</p>
           {booking && <div className="ticket-details">
             <p><strong>Date and time:</strong> {booking.date} at {booking.time}</p>
             <p><strong>Services:</strong> {booking.services.join(", ")}</p>
+            <p><strong>With:</strong> {booking.staffName}</p>
             <p><strong>Paid:</strong> {pounds(booking.paidPence ?? 0)}. Pay the rest in the salon.</p>
           </div>}
         </>}

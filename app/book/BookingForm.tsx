@@ -7,7 +7,16 @@ import { BOOKING_DEPOSIT_PENCE, ServiceItem } from "@/lib/deposit";
 import { allServices } from "@/lib/services";
 import { addDays, slotsFor, ukNow } from "@/lib/booking-types";
 
-export default function BookingForm({ me, staff, online, test }: { online: boolean; test: boolean; me: { name: string; phone: string; email: string } | null; staff: { id: string; name: string; role: string; photo?: string }[] }) {
+const TABS = ["Barbering", "Cornrows & weaving", "Braids & twists", "Men's styles", "Children", "Extras"];
+const TAB_OF: Record<string, string> = {
+  "Cornrows & Weaving": "Cornrows & weaving", "Braids & Twists": "Braids & twists", "Other Popular Styles": "Braids & twists",
+  "Men's Hairstyles": "Men's styles", "Children's Hairstyles": "Children", "Additional Services": "Extras"
+};
+const tabOf = (s: ServiceItem) => (s.category.startsWith("Barbering") ? "Barbering" : TAB_OF[s.category.replace("Salon - ", "")] ?? "Extras");
+const REMEMBER = "ogbe-booking-details";
+const dayLabel = (date: string, i: number) => (i === 0 ? "Today" : i === 1 ? "Tomorrow" : new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }));
+
+export default function BookingForm({ me, staff, online, test, booked }: { booked: Record<string, number>; online: boolean; test: boolean; me: { name: string; phone: string; email: string } | null; staff: { id: string; name: string; role: string; photo?: string }[] }) {
   const staffList: typeof staff = [{ id: "any", name: "Any Available Professional", role: "Whoever is free" }, ...staff];
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [selectedServices, setSelectedServices] = useState<ServiceItem[]>([]);
@@ -22,7 +31,10 @@ export default function BookingForm({ me, staff, online, test }: { online: boole
   const [sending, setSending] = useState(false);
   const [pay, setPay] = useState<PayStart | null>(null);
   const [error, setError] = useState("");
-  const [taken, setTaken] = useState<string[]>([]);
+  const [taken, setTaken] = useState<string[] | null>(null); // null while checking
+  const [tab, setTab] = useState(TABS[0]);
+  const [autoDate, setAutoDate] = useState(true); // until the customer picks a day themselves
+  const [remember, setRemember] = useState(true);
   const [website, setWebsite] = useState("");
   const confirmed = Boolean(reference);
 
@@ -30,7 +42,18 @@ export default function BookingForm({ me, staff, online, test }: { online: boole
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("service");
     const found = allServices.find((s) => s.name === q);
-    if (found) setSelectedServices([found]);
+    if (found) {
+      setSelectedServices([found]);
+      setTab(tabOf(found));
+    }
+    try {
+      const saved = JSON.parse(localStorage.getItem(REMEMBER) ?? "null");
+      if (saved && !me) {
+        setCustomerName(String(saved.name ?? ""));
+        setCustomerPhone(String(saved.phone ?? ""));
+        setCustomerEmail(String(saved.email ?? ""));
+      }
+    } catch {}
     const who = new URLSearchParams(window.location.search).get("staff");
     if (who && staff.some((m) => m.id === who)) setSelectedStaff(who);
   }, []);
@@ -53,18 +76,46 @@ export default function BookingForm({ me, staff, online, test }: { online: boole
   const totalDepositPence = BOOKING_DEPOSIT_PENCE;
 
   const availableSlots = slotsFor(selectedDate, totalDuration);
+  const days = Array.from({ length: 14 }, (_, i) => addDays(ukNow().date, i));
+  const serviceList = allServices.filter((s) => tabOf(s) === tab).sort((a, b) => (booked[b.name] ?? 0) - (booked[a.name] ?? 0));
+  const price = selectedServices.length ? `${selectedServices.some((s) => !/^£\d+$/.test(s.priceDisplay)) ? "from " : ""}£${totalBasePricePence / 100}` : "";
+  const summary = `${selectedServices.map((s) => s.name).join(", ")} · ${price} · ${totalDuration} mins`;
+
+  // Open on the first day that can fit the services, so times show straight away.
+  const openTimes = () => {
+    if (autoDate || !selectedDate) setSelectedDate(days.find((d) => slotsFor(d, totalDuration).length) ?? days[0]);
+    setStep(2);
+  };
 
   useEffect(() => {
-    setTaken([]);
-    if (selectedDate) fetch(`/api/bookings?date=${selectedDate}&staff=${selectedStaff}&minutes=${totalDuration}`).then((r) => r.json()).then((d) => setTaken(d.taken ?? [])).catch(() => {});
+    setTaken(null);
+    if (!selectedDate || step < 2) return;
+    let old = false;
+    fetch(`/api/bookings?date=${selectedDate}&staff=${selectedStaff}&minutes=${totalDuration}`).then((r) => r.json()).then((d) => d.taken ?? []).catch(() => []).then((list: string[]) => {
+      if (old) return;
+      setTaken(list);
+      // A fully booked day is skipped, unless the customer chose it.
+      const next = days[days.indexOf(selectedDate) + 1];
+      if (autoDate && step === 2 && next && slotsFor(selectedDate, totalDuration).every((t) => list.includes(t))) setSelectedDate(next);
+    });
+    return () => { old = true; };
   }, [selectedDate, selectedStaff, totalDuration, step]);
 
+  const chooseDate = (date: string) => {
+    setAutoDate(false);
+    setSelectedDate(date);
+  };
+
   // A choice made earlier may no longer fit after changing the date, person or services.
-  const timeOk = availableSlots.includes(selectedTime) && !taken.includes(selectedTime);
+  const timeOk = availableSlots.includes(selectedTime) && taken !== null && !taken.includes(selectedTime);
 
   const submit = async () => {
     setSending(true);
     setError("");
+    try {
+      if (remember) localStorage.setItem(REMEMBER, JSON.stringify({ name: customerName, phone: customerPhone, email: customerEmail }));
+      else localStorage.removeItem(REMEMBER);
+    } catch {}
     const res = await fetch("/api/bookings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ services: selectedServices.map((s) => s.id), staffId: selectedStaff, date: selectedDate, time: selectedTime, payment: paymentOption, name: customerName, phone: customerPhone, email: customerEmail, website }) }).catch(() => null);
     const data = await res?.json().catch(() => null);
     setSending(false);
@@ -95,9 +146,16 @@ export default function BookingForm({ me, staff, online, test }: { online: boole
           {step === 1 && (
             <div>
               <h2>Step 1: Choose Your Services</h2>
-              <p className="hint">Select one or multiple services. {online ? "A £5 deposit holds your request." : "The deposit is £5 for each booking."}</p>
+              <p className="hint">Select one or multiple services. {online ? "A £5 deposit confirms your booking." : "The deposit is £5 for each booking."}</p>
+              <div className="service-tabs" role="group" aria-label="Type of service">
+                {TABS.map((t) => {
+                  const picked = selectedServices.filter((s) => tabOf(s) === t).length;
+                  return <button key={t} type="button" aria-pressed={tab === t} className={`service-tab ${tab === t ? "selected" : ""}`} onClick={() => setTab(t)}>{t}{picked ? ` (${picked})` : ""}</button>;
+                })}
+              </div>
+
               <div className="services-selector-grid">
-                {allServices.map((s) => {
+                {serviceList.map((s) => {
                   const isChecked = selectedServices.some((item) => item.id === s.id);
                   return (
                     <button type="button" aria-pressed={isChecked}
@@ -118,14 +176,9 @@ export default function BookingForm({ me, staff, online, test }: { online: boole
                 })}
               </div>
 
-              <div className="step-actions">
-                <button
-                  disabled={selectedServices.length === 0}
-                  className="btn btn-primary"
-                  onClick={() => setStep(2)}
-                >
-                  Continue to Professional &amp; Time ({selectedServices.length} selected)
-                </button>
+              <div className="book-bar">
+                <p aria-live="polite">{selectedServices.length ? summary : "Choose a service to continue."}</p>
+                <button type="button" disabled={selectedServices.length === 0} className="btn btn-primary" onClick={openTimes}>Choose a time</button>
               </div>
             </div>
           )}
@@ -151,14 +204,18 @@ export default function BookingForm({ me, staff, online, test }: { online: boole
               </div>
 
               <div className="form-group">
-                <label htmlFor="b-date">Select Date</label>
+                <label>Choose a Day</label>
+                <div className="day-strip">
+                  {days.map((d, n) => <button key={d} type="button" aria-pressed={selectedDate === d} disabled={!slotsFor(d, totalDuration).length} className={`slot-btn day-btn ${selectedDate === d ? "selected" : ""}`} onClick={() => chooseDate(d)}>{dayLabel(d, n)}</button>)}
+                </div>
+                <label htmlFor="b-date" className="hint">Or pick a later date</label>
                 <input
                   type="date"
                   id="b-date"
                   min={ukNow().date}
                   max={addDays(ukNow().date, 90)}
                   value={selectedDate}
-                  onChange={(e) => setSelectedDate(e.target.value)}
+                  onChange={(e) => chooseDate(e.target.value)}
                   className="input-field"
                 />
               </div>
@@ -170,7 +227,7 @@ export default function BookingForm({ me, staff, online, test }: { online: boole
                     <button
                       key={slot}
                       type="button"
-                      disabled={taken.includes(slot)}
+                      disabled={taken === null || taken.includes(slot)}
                       onClick={() => setSelectedTime(slot)}
                       className={`slot-btn ${selectedTime === slot ? "selected" : ""}`}
                     >
@@ -182,15 +239,10 @@ export default function BookingForm({ me, staff, online, test }: { online: boole
                 {selectedDate && !availableSlots.length && <p className="hint">No online times on that date for these services. Try another date or call 07501 774197.</p>}
               </div>
 
-              <div className="step-actions dual">
-                <button className="btn btn-outline" onClick={() => setStep(1)}>Back</button>
-                <button
-                  disabled={!selectedDate || !timeOk}
-                  className="btn btn-primary"
-                  onClick={() => setStep(3)}
-                >
-                  Continue to Details
-                </button>
+              <div className="book-bar">
+                <p aria-live="polite">{summary}{timeOk ? ` · ${dayLabel(selectedDate, days.indexOf(selectedDate))} ${selectedTime}` : ""}</p>
+                <button type="button" className="btn btn-outline" onClick={() => setStep(1)}>Back</button>
+                <button type="button" disabled={!selectedDate || !timeOk} className="btn btn-primary" onClick={() => setStep(3)}>Continue</button>
               </div>
             </div>
           )}
@@ -243,10 +295,12 @@ export default function BookingForm({ me, staff, online, test }: { online: boole
                 </div>
               </div>
 
+              <label className="remember"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} /> Remember my details on this phone</label>
+
               {online ? (
                 <div className="booking-summary-box">
                   <h3>£5 deposit</h3>
-                  <p>Pay it by card, handled securely by Stripe. You pay the rest in the salon. If the salon cannot take your booking, the deposit is refunded.</p>
+                  <p>Pay it by card, handled securely by Stripe, and your booking is confirmed straight away. You pay the rest in the salon. If the time is taken while you pay, the salon will contact you, and if it cannot take you the deposit is refunded.</p>
                   {test && <p className="notice">Test mode: only you can see this, and no real money moves.</p>}
                 </div>
               ) : <div className="form-group">
@@ -292,7 +346,7 @@ export default function BookingForm({ me, staff, online, test }: { online: boole
                   className="btn btn-primary"
                   onClick={submit}
                 >
-                  {sending ? "Please wait…" : online ? "Pay £5 and send request" : "Send booking request"}
+                  {sending ? "Please wait…" : online ? "Pay £5 and book" : "Send booking request"}
                 </button>
               </div>
             </div>

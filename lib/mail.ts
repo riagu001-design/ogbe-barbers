@@ -1,6 +1,7 @@
 import "server-only";
 import nodemailer from "nodemailer";
 import { cardImage } from "./card-image";
+import type { Booking } from "./booking-types";
 import type { GiftCard } from "./giftcard-types";
 import { SITE } from "./stripe";
 
@@ -32,18 +33,38 @@ ${card.test ? '<p style="font-size:13px;color:#8a1f11"><strong>Test card: no mon
 </table></body></html>`;
 }
 
+const sender = () => {
+  const host = process.env.SMTP_HOST;
+  return nodemailer.createTransport({
+    host: host || "smtp.gmail.com", port: Number(process.env.SMTP_PORT) || 465, secure: !host,
+    auth: { user: user(), pass: pass() }, connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 10000
+  });
+};
+
+// Tells the customer their paid booking is confirmed. A failed email never loses the booking.
+export async function emailBooking(b: Booking) {
+  if (!emailOn()) return false;
+  try {
+    await sender().sendMail({
+      from: { name: "OGBE Barbers & Salon", address: user() },
+      to: b.email,
+      subject: `Booking confirmed: ${b.date} at ${b.time}`,
+      text: `Hello ${b.name},\n\nYour booking is confirmed.\n\n${b.services.join(", ")} with ${b.staffName}\n${new Date(`${b.date}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })} at ${b.time}\nDeposit paid: £${(b.paidPence ?? 0) / 100}. Pay the rest in the salon.\nReference: ${b.id}\n\nOGBE Barbers & Salon, 14-16 Bridge Street, Walsall, WS1 1HP\nTo change or cancel, call 07501 774197.`
+    });
+    return true;
+  } catch (e) {
+    console.error("Booking email failed", e);
+    return false;
+  }
+}
+
 // Sends to the recipient with a copy to the buyer. Returns false if it could not be sent.
 export async function emailGiftCard(card: GiftCard) {
   if (!emailOn()) return false;
   // If the picture cannot be drawn, the email still goes with the details written out.
   const picture = await cardImage(card).catch((e) => { console.error("Gift card picture failed", e); return null; });
   try {
-    const host = process.env.SMTP_HOST;
-    const transport = nodemailer.createTransport({
-      host: host || "smtp.gmail.com", port: Number(process.env.SMTP_PORT) || 465, secure: !host,
-      auth: { user: user(), pass: pass() }, connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 10000
-    });
-    await transport.sendMail({
+    await sender().sendMail({
       from: { name: "OGBE Barbers & Salon", address: user() },
       to: card.toEmail,
       bcc: card.buyerEmail && card.buyerEmail.toLowerCase() !== card.toEmail.toLowerCase() ? card.buyerEmail : undefined,

@@ -308,3 +308,26 @@ select.input-field{appearance:auto}
 .pay-head h2 { margin: 0; font-size: 1.1rem; }
 .pay-note { padding: 24px 16px; color: #111; }
 @media (max-width: 600px) { .pay-overlay { padding: 0; } .pay-panel { border-radius: 0; min-height: 100%; } }
+
+/* Quicker booking: service tabs, day buttons and a bar that stays in view */
+.service-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.service-tab { min-height: 44px; padding: 8px 14px; background: var(--black); border: 2px solid var(--rule); border-radius: 2px; font-weight: 600; }
+.service-tab.selected { background: var(--gold); border-color: var(--gold); color: var(--black); }
+.day-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.day-btn { font-size: .92rem; }
+.book-bar { position: sticky; bottom: 0; z-index: 20; display: flex; align-items: center; gap: 12px; margin-top: 20px; padding: 12px 0; background: var(--coal); border-top: 1px solid var(--rule); }
+.book-bar p { flex: 1; min-width: 0; margin: 0; font-size: .92rem; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.book-bar .btn { flex: none; }
+.remember { display: flex; align-items: center; gap: 10px; margin: 16px 0; }
+.remember input { width: 20px; height: 20px; }
+/* The booking page has its own bar, so the Call / WhatsApp / Book strip is hidden there */
+body:has(.booking-card) .rd-bar { display: none; }
+@media (max-width: 600px) {
+  .book-bar { flex-wrap: wrap; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .book-bar p { flex-basis: 100%; }
+  .book-bar .btn-primary { flex: 1; }
+  .day-strip { display: flex; overflow-x: auto; padding-bottom: 8px; }
+  .day-strip .day-btn { flex: 0 0 96px; }
+  .service-tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 8px; }
+  .service-tab { flex: none; white-space: nowrap; }
+}

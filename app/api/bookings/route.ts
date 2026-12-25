@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { currentCustomer } from "@/lib/customers";
 import { alertOwner } from "@/lib/alert";
 import { changeBookings, getBookings } from "@/lib/bookings";
-import { clashes, slotsFor, type Booking } from "@/lib/booking-types";
+import { freeStaff, slotsFor, type Booking } from "@/lib/booking-types";
 import { checkout } from "@/lib/payments";
 import { DEPOSIT_PENCE, paymentsOn } from "@/lib/stripe";
 import { allServices } from "@/lib/services";
@@ -15,11 +15,11 @@ const fail = (error: string, status = 400) => NextResponse.json({ error }, { sta
 class Refused extends Error {}
 const OFFLINE = "We could not reach the booking system. Please call 07501 774197.";
 
-// Whether the chosen person (or, for "anyone", at least one of the team) works then.
+// Whether the chosen person (or, for "anyone", at least one of the team) is working and not already booked.
 async function availability(staffId: string) {
   const [team, hours] = await Promise.all([getTeam(), getHours()]);
   const ids = staffId === "any" ? team.filter((m) => m.visible).map((m) => m.id) : [staffId];
-  return (date: string, time: string, minutes: number) => !ids.length || ids.some((id) => works(hours[id], date, time, minutes));
+  return (list: Booking[], date: string, time: string, minutes: number) => !ids.length || Boolean(freeStaff(list, ids, (id) => works(hours[id], date, time, minutes), date, time, minutes));
 }
 
 // Which start times are already taken. Returns times only, never customer details.
@@ -30,7 +30,7 @@ export async function GET(req: Request) {
   const list = storageReady() ? await getBookings().catch(() => []) : [];
   const staff = q.get("staff") ?? "any";
   const free = storageReady() ? await availability(staff).catch(() => () => true) : () => true;
-  return NextResponse.json({ taken: slotsFor(date, minutes).filter((t) => !free(date, t, minutes) || clashes(list, staff, date, t, minutes)) });
+  return NextResponse.json({ taken: slotsFor(date, minutes).filter((t) => !free(list, date, t, minutes)) });
 }
 
 export async function POST(req: Request) {
@@ -55,7 +55,7 @@ export async function POST(req: Request) {
     const member = staffId === "any" ? null : (await getTeam()).find((m) => m.id === staffId && m.visible);
     if (member === undefined) return fail("Please choose your barber or stylist again.");
 
-    if (!(await availability(staffId))(date, time, minutes)) return fail("That time is not available. Please choose another.");
+    const free = await availability(staffId);
 
     const booking: Booking = {
       id: crypto.randomUUID().slice(0, 8).toUpperCase(), created: new Date().toISOString(), status: "new",
@@ -71,7 +71,7 @@ export async function POST(req: Request) {
       const waiting = list.filter((b) => b.status === "new");
       const digits = (p: string) => p.replace(/\D/g, "").slice(-10);
       if (waiting.filter((b) => digits(b.phone) === digits(phone)).length >= 3 || waiting.length >= 200) throw new Refused("We already have requests waiting. Please call 07501 774197.");
-      if (clashes(list, staffId, date, time, minutes)) throw new Refused("That time has just been taken. Please choose another.");
+      if (!free(list, date, time, minutes)) throw new Refused("That time has just been taken. Please choose another.");
     };
     if (await paymentsOn()) {
       // The request is only sent to the salon once the deposit is paid.

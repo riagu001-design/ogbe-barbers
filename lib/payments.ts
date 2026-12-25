@@ -2,11 +2,13 @@ import "server-only";
 import { randomInt } from "crypto";
 import { alertOwner, emailOwner } from "./alert";
 import { changeBookings, getBookings } from "./bookings";
-import { addDays, ukNow, type Booking } from "./booking-types";
+import { addDays, freeStaff, ukNow, type Booking } from "./booking-types";
 import { getCustomers, setMembership } from "./customers";
 import type { GiftCard } from "./giftcard-types";
-import { emailGiftCard } from "./mail";
-import { change, read } from "./staff";
+import { emailBooking, emailGiftCard } from "./mail";
+import { change, getHours, read } from "./staff";
+import { works } from "./staff-types";
+import { getTeam } from "./team";
 import { DEPOSIT_PENCE, publishableKey, SITE, stripe, testMode } from "./stripe";
 
 // What was chosen is held here until Stripe says it has been paid.
@@ -87,13 +89,23 @@ export async function fulfil(sessionId: string): Promise<Paid> {
   }
 
   if (pending.kind === "booking") {
-    const booking: Booking = { ...pending.booking, paidPence: DEPOSIT_PENCE, paymentIntent: String(s.payment_intent ?? "") };
-    let added = false;
+    const paid: Booking = { ...pending.booking, paidPence: DEPOSIT_PENCE, paymentIntent: String(s.payment_intent ?? "") };
+    const [team, hours] = await Promise.all([getTeam(), getHours()]);
+    const ids = paid.staffId === "any" ? team.filter((m) => m.visible).map((m) => m.id) : team.filter((m) => m.visible && m.id === paid.staffId).map((m) => m.id);
+    let added = false, booking = paid;
     await changeBookings((list) => {
-      added = !list.some((b) => b.id === booking.id);
-      return added ? [...list, booking] : list;
+      const old = list.find((b) => b.id === paid.id);
+      added = !old;
+      if (old) {
+        booking = old;
+        return list;
+      }
+      // Paying confirms the booking, unless the time was taken while they paid: then the salon decides.
+      const who = freeStaff(list, ids, (id) => works(hours[id], paid.date, paid.time, paid.minutes), paid.date, paid.time, paid.minutes);
+      booking = who ? { ...paid, status: "confirmed", staffId: who, staffName: team.find((m) => m.id === who)!.name } : paid;
+      return [...list, booking];
     });
-    if (added) await alertOwner(booking);
+    if (added) await Promise.all([alertOwner(booking), booking.status === "confirmed" ? emailBooking(booking) : null]);
     result = { kind: "booking", booking };
   } else if (pending.kind === "gift") {
     let card: GiftCard = { ...pending.gift, code: newCode(), sessionId, created: ukNow().date, test: testMode(), balancePence: pending.gift.amountPence, uses: [], buyerEmail: s.customer_details?.email ?? "" };

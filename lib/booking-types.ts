@@ -35,3 +35,10 @@ export function slotsFor(date: string, minutes: number) {
 export const clashes = (list: Booking[], staffId: string, date: string, time: string, minutes: number, skip = "") =>
   staffId !== "any" && list.some((b) => b.id !== skip && (b.status === "confirmed" || b.status === "completed") && b.staffId === staffId && b.date === date &&
     toMinutes(time) < toMinutes(b.time) + b.minutes && toMinutes(b.time) < toMinutes(time) + minutes);
+
+// Who could take a time: the person asked for, or for "any" whoever is free with the fewest bookings that day.
+// canWork says whether someone's hours cover the time. Returns undefined when nobody is free.
+export function freeStaff(list: Booking[], ids: string[], canWork: (id: string) => boolean, date: string, time: string, minutes: number) {
+  const load = (id: string) => list.filter((b) => b.staffId === id && b.date === date && (b.status === "confirmed" || b.status === "completed")).length;
+  return ids.filter((id) => canWork(id) && !clashes(list, id, date, time, minutes)).sort((a, b) => load(a) - load(b))[0];
+}
