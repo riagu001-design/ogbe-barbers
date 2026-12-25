@@ -1,7 +1,8 @@
 export const JOBS = [
-  { title: "Master Barber / Fader", type: "Full-Time / Commission", req: "Experienced in skin fades, beard sculpting & shape-ups. Strong client rapport." },
-  { title: "Lead Braider & Natural Hair Stylist", type: "Full-Time / Commission", req: "Proficiency in knotless braids, cornrows, twists and loc maintenance." },
-  { title: "Salon Receptionist & Front-of-House", type: "Part-Time", req: "Professional customer service, booking management and walk-in coordination." }
+  { title: "Professional Barber", type: "Full-Time / Commission", req: "Experienced in skin fades, beard sculpting & shape-ups. Strong client rapport." },
+  { title: "Loctician", type: "Full-Time / Commission", req: "Skilled in starting, retwisting, maintaining and repairing locs." },
+  { title: "Hairstylist", type: "Full-Time / Commission", req: "Confident with natural hair care, styling, washing and blow-drying." },
+  { title: "Braider", type: "Full-Time / Commission", req: "Skilled in knotless braids, box braids, cornrows and twists." }
 ];
 
 export const CV_LIMIT = 3 * 1024 * 1024;
