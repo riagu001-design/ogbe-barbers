@@ -1,4 +1,4 @@
-import { toMinutes, type Booking } from "./booking-types";
+import { isLate, toMinutes, type Booking } from "./booking-types";
 import { allServices } from "./services";
 
 export type Day = { on: boolean; start: string; end: string }; // "09:00"
@@ -45,6 +45,8 @@ export function works(h: Hours | undefined, date: string, time: string, minutes:
   if (!h) return true;
   if (h.off.includes(date)) return false;
   const day = h.week[(new Date(`${date}T12:00:00Z`).getUTCDay() + 6) % 7];
+  // Late night is by appointment, so only days worked and days off apply.
+  if (isLate(time)) return day.on;
   return day.on && toMinutes(time) >= clock(day.start) && toMinutes(time) + minutes <= clock(day.end);
 }
 

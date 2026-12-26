@@ -49,7 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
             <div>
               <h4>Opening Hours</h4>
-              <p>Mon-Sat: 9:00 AM - 8:30 PM<br />Sun: 10:00 AM - 6:30 PM</p>
+              <p>Mon-Sat: 9:00 AM - 8:30 PM<br />Sun: 10:00 AM - 6:30 PM<br />Late night: 9:00 PM - 12:30 AM, by appointment only</p>
               <p>Appointments and walk-ins welcome.</p>
             </div>
             <div>

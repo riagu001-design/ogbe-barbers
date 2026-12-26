@@ -9,9 +9,16 @@ export type Booking = {
 
 export const SLOTS = ["10:00 AM", "11:00 AM", "12:30 PM", "2:00 PM", "3:30 PM", "5:00 PM", "6:30 PM", "7:30 PM"];
 
+// Late night: by appointment only, finished by 00:30. The salon confirms these itself.
+export const LATE_SLOTS = ["9:00 PM", "9:30 PM", "10:00 PM", "10:30 PM", "11:00 PM", "11:30 PM", "12:00 AM"];
+const LATE_CLOSE = 24 * 60 + 30;
+export const isLate = (slot: string) => LATE_SLOTS.includes(slot);
+
+// Minutes from the start of the booking's day. Midnight belongs to the evening before, so it counts as 24:00.
 export const toMinutes = (slot: string) => {
   const [, h, m, half] = slot.match(/(\d+):(\d+) (AM|PM)/)!;
-  return ((Number(h) % 12) + (half === "PM" ? 12 : 0)) * 60 + Number(m);
+  const at = ((Number(h) % 12) + (half === "PM" ? 12 : 0)) * 60 + Number(m);
+  return at < 6 * 60 ? at + 24 * 60 : at;
 };
 
 // Date and time of day in Walsall, whatever the visitor's or server's clock zone.
@@ -22,13 +29,13 @@ export function ukNow() {
 
 export const addDays = (date: string, n: number) => new Date(Date.parse(`${date}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 
-// Start times that are still ahead and finish before closing (Sunday 18:30, other days 20:30).
+// Start times that are still ahead and finish before closing (Sunday 18:30, other days 20:30), or by 00:30 for late night.
 export function slotsFor(date: string, minutes: number) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return [];
   const now = ukNow();
   if (date < now.date || date > addDays(now.date, 90)) return [];
   const close = new Date(`${date}T12:00:00Z`).getUTCDay() === 0 ? 1110 : 1230;
-  return SLOTS.filter((s) => toMinutes(s) + minutes <= close && (date > now.date || toMinutes(s) > now.minutes));
+  return [...SLOTS, ...LATE_SLOTS].filter((s) => toMinutes(s) + minutes <= (isLate(s) ? LATE_CLOSE : close) && (date > now.date || toMinutes(s) > now.minutes));
 }
 
 // A time is taken when a confirmed booking for the same person overlaps it.

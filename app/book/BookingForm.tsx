@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { Face } from "@/app/components/QueueFields";
 import { BOOKING_DEPOSIT_PENCE, ServiceItem } from "@/lib/deposit";
 import { allServices } from "@/lib/services";
-import { addDays, longDate, slotsFor, ukNow } from "@/lib/booking-types";
+import { addDays, isLate, longDate, slotsFor, ukNow } from "@/lib/booking-types";
 
 const TABS = ["Barbering", "Cornrows & weaving", "Braids & twists", "Men's styles", "Children", "Extras"];
 const TAB_OF: Record<string, string> = {
@@ -131,7 +131,7 @@ export default function BookingForm({ me, staff, online, test, booked }: { booke
       <div className="section-header">
         <span className="badge">APPOINTMENT RESERVATION</span>
         <h1>Book Your Experience</h1>
-        <p>14–16 Bridge Street, Walsall, WS1 1HP · Mon–Sat 9am–8:30pm · Sun 10am–6:30pm</p>
+        <p>14–16 Bridge Street, Walsall, WS1 1HP · Mon–Sat 9am–8:30pm · Sun 10am–6:30pm · Late night 9pm–12:30am by appointment</p>
       </div>
 
       <div className="booking-stepper">
@@ -222,19 +222,27 @@ export default function BookingForm({ me, staff, online, test, booked }: { booke
 
               <div className="form-group">
                 <label>Select Time</label>
-                <div className="slots-grid">
-                  {availableSlots.map((slot) => (
-                    <button
-                      key={slot}
-                      type="button"
-                      disabled={taken === null || taken.includes(slot)}
-                      onClick={() => setSelectedTime(slot)}
-                      className={`slot-btn ${selectedTime === slot ? "selected" : ""}`}
-                    >
-                      {slot}
-                    </button>
-                  ))}
-                </div>
+                {[false, true].map((late) => {
+                  const group = availableSlots.filter((t) => isLate(t) === late);
+                  return group.length > 0 && (
+                    <div key={String(late)}>
+                      {late && <p className="late-head"><strong>Late night, by appointment only</strong><br />The salon confirms these times.</p>}
+                      <div className="slots-grid">
+                        {group.map((slot) => (
+                          <button
+                            key={slot}
+                            type="button"
+                            disabled={taken === null || taken.includes(slot)}
+                            onClick={() => setSelectedTime(slot)}
+                            className={`slot-btn ${selectedTime === slot ? "selected" : ""}`}
+                          >
+                            {slot === "12:00 AM" ? "Midnight" : slot}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
                 {!selectedDate && <p className="hint">Choose a date to see times.</p>}
                 {selectedDate && !availableSlots.length && <p className="hint">No online times on that date for these services. Try another date or call 07501 774197.</p>}
               </div>
@@ -300,7 +308,7 @@ export default function BookingForm({ me, staff, online, test, booked }: { booke
               {online ? (
                 <div className="booking-summary-box">
                   <h3>£5 deposit</h3>
-                  <p>Pay it by card, handled securely by Stripe, and your booking is confirmed straight away. You pay the rest in the salon. If the time is taken while you pay, the salon will contact you, and if it cannot take you the deposit is refunded.</p>
+                  <p>{isLate(selectedTime) ? "Pay it by card, handled securely by Stripe. Late night is by appointment, so the salon will contact you to confirm. If it cannot take you, the deposit is refunded." : "Pay it by card, handled securely by Stripe, and your booking is confirmed straight away. You pay the rest in the salon. If the time is taken while you pay, the salon will contact you, and if it cannot take you the deposit is refunded."}</p>
                   {test && <p className="notice">Test mode: only you can see this, and no real money moves.</p>}
                 </div>
               ) : <div className="form-group">

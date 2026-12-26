@@ -2,7 +2,7 @@ import "server-only";
 import { randomInt } from "crypto";
 import { alertOwner, emailOwner } from "./alert";
 import { changeBookings, getBookings } from "./bookings";
-import { addDays, freeStaff, ukNow, type Booking } from "./booking-types";
+import { addDays, freeStaff, ukNow, type Booking, isLate } from "./booking-types";
 import { getCustomers, setMembership } from "./customers";
 import type { GiftCard } from "./giftcard-types";
 import { emailBooking, emailGiftCard } from "./mail";
@@ -100,8 +100,8 @@ export async function fulfil(sessionId: string): Promise<Paid> {
         booking = old;
         return list;
       }
-      // Paying confirms the booking, unless the time was taken while they paid: then the salon decides.
-      const who = freeStaff(list, ids, (id) => works(hours[id], paid.date, paid.time, paid.minutes), paid.date, paid.time, paid.minutes);
+      // Paying confirms the booking, unless it is late night or the time was taken while they paid: then the salon decides.
+      const who = isLate(paid.time) ? undefined : freeStaff(list, ids, (id) => works(hours[id], paid.date, paid.time, paid.minutes), paid.date, paid.time, paid.minutes);
       booking = who ? { ...paid, status: "confirmed", staffId: who, staffName: team.find((m) => m.id === who)!.name } : paid;
       return [...list, booking];
     });
