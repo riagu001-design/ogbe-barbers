@@ -1,4 +1,4 @@
-import { isLate, toMinutes, type Booking } from "./booking-types";
+import { isLate, LATE_EXTRA_PENCE, toMinutes, type Booking } from "./booking-types";
 import { allServices } from "./services";
 
 export type Day = { on: boolean; start: string; end: string }; // "09:00"
@@ -15,7 +15,7 @@ export const DEFAULT_SETTINGS: Settings = { taxPercent: 12 };
 export const blankHours = (): Hours => ({ week: DAY_NAMES.map((_, i) => ({ on: i < 6, start: i < 6 ? "09:00" : "10:00", end: i < 6 ? "20:30" : "18:30" })), off: [] });
 
 export const pounds = (pence: number) => `£${(pence / 100).toFixed(2)}`;
-export const startingPrice = (b: Booking) => allServices.filter((s) => b.services.includes(s.name)).reduce((n, s) => n + s.basePricePence, 0);
+export const startingPrice = (b: Booking) => allServices.filter((s) => b.services.includes(s.name)).reduce((n, s) => n + s.basePricePence, isLate(b.time) ? LATE_EXTRA_PENCE : 0);
 
 // Every payment is three parts: one for the shop, two for the barber. Tax comes only out of the barber's two.
 export function split(amountPence: number, s: Settings) {

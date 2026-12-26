@@ -9,9 +9,10 @@ export type Booking = {
 
 export const SLOTS = ["10:00 AM", "11:00 AM", "12:30 PM", "2:00 PM", "3:30 PM", "5:00 PM", "6:30 PM", "7:30 PM"];
 
-// Late night: by appointment only, finished by 00:30. The salon confirms these itself.
+// Late night: Monday to Saturday, by appointment only, finished by 00:30. The salon confirms these itself.
 export const LATE_SLOTS = ["9:00 PM", "9:30 PM", "10:00 PM", "10:30 PM", "11:00 PM", "11:30 PM", "12:00 AM"];
 const LATE_CLOSE = 24 * 60 + 30;
+export const LATE_EXTRA_PENCE = 500; // added once to each late night booking
 export const isLate = (slot: string) => LATE_SLOTS.includes(slot);
 
 // Minutes from the start of the booking's day. Midnight belongs to the evening before, so it counts as 24:00.
@@ -34,8 +35,9 @@ export function slotsFor(date: string, minutes: number) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return [];
   const now = ukNow();
   if (date < now.date || date > addDays(now.date, 90)) return [];
-  const close = new Date(`${date}T12:00:00Z`).getUTCDay() === 0 ? 1110 : 1230;
-  return [...SLOTS, ...LATE_SLOTS].filter((s) => toMinutes(s) + minutes <= (isLate(s) ? LATE_CLOSE : close) && (date > now.date || toMinutes(s) > now.minutes));
+  const sunday = new Date(`${date}T12:00:00Z`).getUTCDay() === 0;
+  const close = sunday ? 1110 : 1230;
+  return [...SLOTS, ...(sunday ? [] : LATE_SLOTS)].filter((s) => toMinutes(s) + minutes <= (isLate(s) ? LATE_CLOSE : close) && (date > now.date || toMinutes(s) > now.minutes));
 }
 
 // A time is taken when a confirmed booking for the same person overlaps it.

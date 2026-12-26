@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { Face } from "@/app/components/QueueFields";
 import { BOOKING_DEPOSIT_PENCE, ServiceItem } from "@/lib/deposit";
 import { allServices } from "@/lib/services";
-import { addDays, isLate, longDate, slotsFor, ukNow } from "@/lib/booking-types";
+import { addDays, isLate, LATE_EXTRA_PENCE, longDate, slotsFor, ukNow } from "@/lib/booking-types";
 
 const TABS = ["Barbering", "Cornrows & weaving", "Braids & twists", "Men's styles", "Children", "Extras"];
 const TAB_OF: Record<string, string> = {
@@ -72,7 +72,7 @@ export default function BookingForm({ me, staff, online, test, booked }: { booke
   };
 
   const totalDuration = selectedServices.reduce((acc, curr) => acc + curr.durationMin, 0);
-  const totalBasePricePence = selectedServices.reduce((acc, curr) => acc + curr.basePricePence, 0);
+  const totalBasePricePence = selectedServices.reduce((acc, curr) => acc + curr.basePricePence, isLate(selectedTime) ? LATE_EXTRA_PENCE : 0);
   const totalDepositPence = BOOKING_DEPOSIT_PENCE;
 
   const availableSlots = slotsFor(selectedDate, totalDuration);
@@ -131,7 +131,7 @@ export default function BookingForm({ me, staff, online, test, booked }: { booke
       <div className="section-header">
         <span className="badge">APPOINTMENT RESERVATION</span>
         <h1>Book Your Experience</h1>
-        <p>14–16 Bridge Street, Walsall, WS1 1HP · Mon–Sat 9am–8:30pm · Sun 10am–6:30pm · Late night 9pm–12:30am by appointment</p>
+        <p>14–16 Bridge Street, Walsall, WS1 1HP · Mon–Sat 9am–8:30pm · Sun 10am–6:30pm · Late night Mon–Sat 9pm–12:30am by appointment</p>
       </div>
 
       <div className="booking-stepper">
@@ -226,7 +226,7 @@ export default function BookingForm({ me, staff, online, test, booked }: { booke
                   const group = availableSlots.filter((t) => isLate(t) === late);
                   return group.length > 0 && (
                     <div key={String(late)}>
-                      {late && <p className="late-head"><strong>Late night, by appointment only</strong><br />The salon confirms these times.</p>}
+                      {late && <p className="late-head"><strong>Late night, by appointment only</strong><br />Costs £{LATE_EXTRA_PENCE / 100} extra. The salon confirms these times.</p>}
                       <div className="slots-grid">
                         {group.map((slot) => (
                           <button
@@ -262,6 +262,7 @@ export default function BookingForm({ me, staff, online, test, booked }: { booke
               <div className="booking-summary-box">
                 <h3>Booking Summary</h3>
                 <p><strong>Selected Services:</strong> {selectedServices.map((s) => s.name).join(", ")}</p>
+                <p><strong>Price:</strong> {price}{isLate(selectedTime) ? `, including £${LATE_EXTRA_PENCE / 100} late night extra` : ""}</p>
                 <p><strong>Estimated Total Duration:</strong> {totalDuration} minutes</p>
                 <p><strong>{online ? "Deposit to pay now" : "Deposit"}:</strong> £{(totalDepositPence / 100).toFixed(2)}</p>
                 <p><strong>Appointment Time:</strong> {selectedDate && longDate(selectedDate)} at {selectedTime}</p>
