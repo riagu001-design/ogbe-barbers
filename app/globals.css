@@ -344,3 +344,4 @@ body:has(.booking-card) .rd-bar { display: none; }
 .job-sheet{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px;margin:16px 0 28px}.job-sheet h3{margin:0 0 4px}.job-sheet p{color:var(--soft)}.job-sheet strong{color:var(--ivory)}.done-form select{min-width:0}.statement-row span{min-width:0;overflow-wrap:anywhere}
 @media (max-width:600px){.q-acts .done-form{flex-wrap:wrap}.q-acts .done-form label{flex:1 1 40%}.q-acts .done-form .btn{flex:1 1 100%}}
 .q-acts .done-form select.input-field{width:100%;min-width:0}.queue-add{margin-bottom:16px}
+.q-page.checkin .q-grid>.framed{order:-1}.q-page.checkin .q-hero{padding-top:20px}.q-page.checkin .q-stats{margin-bottom:20px}

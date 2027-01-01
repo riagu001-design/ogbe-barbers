@@ -6,7 +6,8 @@ import QueueFields, { emptyJoin, type Chair } from "../components/QueueFields";
 
 const STORE = "ogbe-queue-ticket";
 
-export default function LiveQueue({ team }: { team: Chair[] }) {
+// checkIn is the page the salon's QR code opens: the form comes first.
+export default function LiveQueue({ team, checkIn }: { team: Chair[]; checkIn?: boolean }) {
   const [queue, setQueue] = useState<PublicQueue | null>(null);
   const [form, setForm] = useState(emptyJoin);
   const [message, setMessage] = useState("");
@@ -22,11 +23,11 @@ export default function LiveQueue({ team }: { team: Chair[] }) {
   const me = queue?.me && (queue.me.status === "waiting" || queue.me.status === "serving") ? queue.me : null;
 
   return (
-    <div className="content-page-container q-page">
+    <div className={`content-page-container q-page ${checkIn ? "checkin" : ""}`}>
       <header className="q-hero">
         <p className={`q-live ${queue?.open ? "on" : ""}`}>{!queue ? "Connecting" : queue.open ? "Live now" : "Closed for now"}</p>
-        <h1>The Queue</h1>
-        <p>Join from your phone and arrive as your chair comes free.</p>
+        <h1>{checkIn ? "Check in" : "The Queue"}</h1>
+        <p>{checkIn ? "Welcome. Add your details to get your queue number." : "Join from your phone and arrive as your chair comes free."}</p>
       </header>
 
       {queue?.open && (
@@ -69,7 +70,7 @@ export default function LiveQueue({ team }: { team: Chair[] }) {
 
           {!me && (
             <section className="q-panel framed">
-              <h2>Join the queue</h2>
+              <h2>{checkIn ? "Your details" : "Join the queue"}</h2>
               {!queue.open ? <p className="q-empty">The queue opens with the salon: Monday to Saturday 9:00 AM to 8:30 PM, Sunday 10:00 AM to 6:30 PM. <Link href="/book">Book a time instead</Link>.</p> : (
                 <form className="queue-form" onSubmit={async (e) => {
                   e.preventDefault(); setBusy(true); setMessage("");
@@ -82,7 +83,7 @@ export default function LiveQueue({ team }: { team: Chair[] }) {
                   <QueueFields form={form} set={setForm} team={team} phoneRequired />
                   <input type="checkbox" name="trap" checked={form.website !== ""} onChange={(e) => setForm({ ...form, website: e.target.checked ? "yes" : "" })} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />
                   {message && <p className="notice" role="alert">{message}</p>}
-                  <button className="btn btn-primary" disabled={busy}>{busy ? "Joining…" : "Join the queue"}</button>
+                  <button className="btn btn-primary" disabled={busy}>{busy ? "Joining…" : checkIn ? "Check in" : "Join the queue"}</button>
                   <p className="hint">Others see only your first name and number. See our <Link href="/privacy">Privacy Policy</Link>.</p>
                 </form>
               )}
