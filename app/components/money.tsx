@@ -30,13 +30,21 @@ export function Totals({ entries, today, owner, children }: { entries: Entry[]; 
   );
 }
 
+export const jobCount = (n: number) => `${n} ${n === 1 ? "job" : "jobs"}`;
+const paidIn = (list: Entry[], m?: string) => total(list.filter((e) => e.method === m)).amountPence;
+export const byMethod = (list: Entry[]) => {
+  const other = paidIn(list, undefined);
+  return `Cash ${pounds(paidIn(list, "cash"))} · Card ${pounds(paidIn(list, "card"))}${other ? ` · Not noted ${pounds(other)}` : ""}`;
+};
+const time = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });
+
 export function EntryList({ entries, owner, action }: { entries: Entry[]; owner?: boolean; action?: (e: Entry) => React.ReactNode }) {
   if (!entries.length) return <p>No payments recorded in this period.</p>;
   return (
     <ul>
       {entries.map((e) => (
         <li className="statement-row" key={e.id}>
-          <span>{day(e.date)} · {e.staffName} · {e.services.join(", ")} ({e.source === "walkin" ? "walk-in" : "booking"})</span>
+          <span>{day(e.date)}{e.source === "walkin" && `, ${time(e.created)}`} · {e.staffName} · {e.customer && `${e.customer} · `}{e.services.join(", ")} ({e.source === "walkin" ? "walk-in" : "booking"}{e.method && `, ${e.method}`})</span>
           <span>Paid {pounds(e.amountPence)} · {owner && `shop ${pounds(e.shopPence)} · `}tax {pounds(e.taxPence)} · barber take-home {pounds(e.workerPence)} {action?.(e)}</span>
         </li>
       ))}

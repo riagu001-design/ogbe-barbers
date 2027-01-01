@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { signedIn } from "@/lib/auth";
 import { parseHours } from "@/lib/parse";
-import { Refused, removeEntry, saveHours, saveSettings, setPassword } from "@/lib/staff";
+import { allServices } from "@/lib/services";
+import { asMethod } from "@/lib/staff-types";
+import { addWalkIn, Refused, removeEntry, saveHours, saveSettings, setPassword } from "@/lib/staff";
 import { getTeam } from "@/lib/team";
 
 const fail = (error: string, status = 400) => NextResponse.json({ error }, { status });
@@ -25,6 +27,12 @@ export async function POST(req: Request) {
       const taxPercent = Number(body.taxPercent);
       if (!Number.isFinite(taxPercent) || taxPercent < 0 || taxPercent > 100) return fail("Tax must be between 0 and 100%.");
       await saveSettings({ taxPercent });
+    } else if (body.action === "walkin") {
+      const who = await member(), service = allServices.find((s) => s.id === body.service), method = asMethod(body.method);
+      if (!who) return fail("Choose who did the job.");
+      if (!service) return fail("Choose a service.");
+      if (!method) return fail("Choose cash or card.");
+      await addWalkIn(who.id, who.name, [service.name], Math.round(Number(body.amount) * 100), method, String(body.customer ?? ""));
     } else if (body.action === "remove") await removeEntry(String(body.id));
     else return fail("Unknown action.");
     return NextResponse.json({ ok: true });

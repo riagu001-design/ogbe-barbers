@@ -44,7 +44,7 @@ export default function QueuePanel({ team, meId }: { team: Chair[]; meId?: strin
   return (
     <section className="booking-group q-desk">
       <div className="q-desk-head">
-        <h2>Live queue</h2>
+        <h2>Walk-in queue</h2>
         <p className="q-live on">Updates by itself</p>
       </div>
       <dl className="q-stats">
@@ -52,6 +52,13 @@ export default function QueuePanel({ team, meId }: { team: Chair[]; meId?: strin
         <div><dt>In the chair</dt><dd>{serving.length}</dd></div>
         <div><dt>Next number</dt><dd>{waiting[0]?.no ?? "–"}</dd></div>
       </dl>
+      <details className="queue-add">
+        <summary className="btn btn-primary">Check in a walk-in</summary>
+        <form className="queue-form q-panel framed" onSubmit={async (e) => { e.preventDefault(); if (await send({ action: "add", ...form })) setForm(emptyJoin); }}>
+          <QueueFields form={form} set={setForm} team={team} />
+          <button className="btn btn-primary" disabled={busy}>Check in</button>
+        </form>
+      </details>
       {message && <p className="notice" role="alert">{message}</p>}
       {!items && <p className="q-empty">Loading the queue…</p>}
       {items && !items.length && <p className="q-empty">Nobody is in the queue.</p>}
@@ -68,7 +75,7 @@ export default function QueuePanel({ team, meId }: { team: Chair[]; meId?: strin
             </div>
             {t.status === "serving" ? (!meId || t.barber === meId) && (
               <div className="q-acts">
-                <Done suggested={t.pricePence} busy={busy} onDone={(amount) => send({ action: "finish", id: t.id, amount })} />
+                <Done suggested={t.pricePence} busy={busy} onDone={(amount, method) => send({ action: "finish", id: t.id, amount, method })} />
                 <button type="button" className="q-link" disabled={busy} onClick={() => send({ action: "back", id: t.id })}>Back to waiting</button>
               </div>
             ) : (
@@ -83,13 +90,6 @@ export default function QueuePanel({ team, meId }: { team: Chair[]; meId?: strin
           </li>
         ))}
       </ul>
-      <details className="queue-add">
-        <summary className="btn">Add a walk-in to the queue</summary>
-        <form className="queue-form q-panel framed" onSubmit={async (e) => { e.preventDefault(); if (await send({ action: "add", ...form })) setForm(emptyJoin); }}>
-          <QueueFields form={form} set={setForm} team={team} />
-          <button className="btn btn-primary" disabled={busy}>Add to queue</button>
-        </form>
-      </details>
     </section>
   );
 }

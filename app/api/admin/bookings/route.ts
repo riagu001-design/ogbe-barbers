@@ -3,6 +3,7 @@ import { signedIn } from "@/lib/auth";
 import { changeBookings, getBookings } from "@/lib/bookings";
 import { clashes, type Status } from "@/lib/booking-types";
 import { completeBooking, Refused as StaffRefused } from "@/lib/staff";
+import { asMethod } from "@/lib/staff-types";
 import { getTeam } from "@/lib/team";
 import { stripe } from "@/lib/stripe";
 
@@ -16,7 +17,7 @@ async function handle(req: Request) {
   const status = q.get("status") as Status;
   try {
     if (q.has("done")) {
-      await completeBooking(String(id), Math.round(Number(q.get("done")) * 100));
+      await completeBooking(String(id), Math.round(Number(q.get("done")) * 100), asMethod(q.get("method")));
       return NextResponse.json({ bookings: await getBookings() });
     }
     if (q.has("refund")) {

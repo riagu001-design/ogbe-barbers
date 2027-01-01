@@ -7,8 +7,10 @@ export type Settings = { taxPercent: number };
 export type Entry = {
   id: string; created: string; staffId: string; staffName: string; date: string;
   services: string[]; amountPence: number; taxPence: number; shopPence: number; workerPence: number;
-  source: "booking" | "walkin"; bookingId?: string;
+  source: "booking" | "walkin"; bookingId?: string; customer?: string; method?: Method;
 };
+export type Method = "cash" | "card";
+export const asMethod = (v: unknown): Method | undefined => (v === "cash" || v === "card" ? v : undefined);
 
 export const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 export const DEFAULT_SETTINGS: Settings = { taxPercent: 12 };

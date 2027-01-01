@@ -341,3 +341,6 @@ body:has(.booking-card) .rd-bar { display: none; }
 .gallery-thumb{display:block;width:100%;max-width:260px;aspect-ratio:4/3;object-fit:cover;margin-bottom:12px}.gallery-caption label{display:grid;gap:6px;font-weight:600}
 .bg-video{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}.bg-video video{width:100%;height:100%;object-fit:cover}.bg-video::after{content:"";position:absolute;inset:0;background:rgba(11,9,6,.72)}
 .late-head{margin:18px 0 10px}
+.job-sheet{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px;margin:16px 0 28px}.job-sheet h3{margin:0 0 4px}.job-sheet p{color:var(--soft)}.job-sheet strong{color:var(--ivory)}.done-form select{min-width:0}.statement-row span{min-width:0;overflow-wrap:anywhere}
+@media (max-width:600px){.q-acts .done-form{flex-wrap:wrap}.q-acts .done-form label{flex:1 1 40%}.q-acts .done-form .btn{flex:1 1 100%}}
+.q-acts .done-form select.input-field{width:100%;min-width:0}.queue-add{margin-bottom:16px}

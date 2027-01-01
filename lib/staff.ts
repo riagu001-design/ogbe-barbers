@@ -6,7 +6,7 @@ import { getTeam, r2, storageReady } from "./team";
 import { addPoints, removePoints } from "./customers";
 import { changeBookings } from "./bookings";
 import { ukNow, type Booking } from "./booking-types";
-import { DEFAULT_SETTINGS, split, type Entry, type Hours, type Settings } from "./staff-types";
+import { DEFAULT_SETTINGS, split, type Entry, type Hours, type Method, type Settings } from "./staff-types";
 
 export class Refused extends Error {}
 export const STAFF_COOKIE = "ogbe_staff";
@@ -99,7 +99,7 @@ async function addEntry(e: Omit<Entry, "amountPence" | "taxPence" | "shopPence" 
 }
 
 // Records the money for a confirmed booking and marks it as done.
-export async function completeBooking(bookingId: string, amountPence: number, onlyStaff?: string) {
+export async function completeBooking(bookingId: string, amountPence: number, method?: Method, onlyStaff?: string) {
   let found: Booking | undefined;
   await changeBookings((list) => {
     found = list.find((b) => b.id === bookingId && (!onlyStaff || b.staffId === onlyStaff));
@@ -109,13 +109,13 @@ export async function completeBooking(bookingId: string, amountPence: number, on
     return list;
   });
   const b = found!;
-  await addEntry({ id: `b-${b.id}`, bookingId: b.id, source: "booking", staffId: b.staffId, staffName: b.staffName, date: b.date, services: b.services }, amountPence);
+  await addEntry({ id: `b-${b.id}`, bookingId: b.id, source: "booking", staffId: b.staffId, staffName: b.staffName, date: b.date, services: b.services, customer: b.name, method }, amountPence);
   if (b.customerId) await addPoints(b.customerId, { id: `b-${b.id}`, date: b.date, points: Math.floor(amountPence / 100), note: b.services.join(", ") });
   await changeBookings((list) => list.map((x) => (x.id === b.id ? { ...x, status: "completed" } : x)));
 }
 
-export const addWalkIn = (staffId: string, staffName: string, services: string[], amountPence: number) =>
-  addEntry({ id: `w-${crypto.randomUUID()}`, source: "walkin", staffId, staffName, date: ukNow().date, services }, amountPence);
+export const addWalkIn = (staffId: string, staffName: string, services: string[], amountPence: number, method: Method, customer = "") =>
+  addEntry({ id: `w-${crypto.randomUUID()}`, source: "walkin", staffId, staffName, date: ukNow().date, services, method, customer: customer.trim().slice(0, 40) }, amountPence);
 
 export async function removeEntry(id: string) {
   let gone: Entry | undefined;

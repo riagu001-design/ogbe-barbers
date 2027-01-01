@@ -50,7 +50,7 @@ export default function Bookings({ initial, today, team }: { initial: Booking[];
         <div><h1>Bookings</h1><p>Confirm or decline each request, then tell the customer on WhatsApp or by phone.</p></div>
         <div className="dash-actions">
           <button type="button" className="btn btn-primary" onClick={() => send("GET", "", "")}>Check for new</button>
-          <a className="btn" href="/admin/queue">Live queue</a>
+          <a className="btn btn-primary" href="/admin/queue">Walk-in check-in</a>
           <a className="btn" href="/admin/staff">Staff and earnings</a>
           <a className="btn" href="/admin/members">Members and rewards</a>
           <a className="btn" href="/admin/applications">Job applications</a>
@@ -82,7 +82,7 @@ export default function Bookings({ initial, today, team }: { initial: Booking[];
                       {team.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
                     </select>
                   )}
-                  {b.status === "confirmed" && b.date <= today && b.staffId !== "any" && <Done suggested={startingPrice(b)} busy={busy} onDone={(a) => send("PATCH", `id=${b.id}&done=${encodeURIComponent(a)}`, "Payment recorded.")} />}
+                  {b.status === "confirmed" && b.date <= today && b.staffId !== "any" && <Done suggested={startingPrice(b)} busy={busy} onDone={(a, m) => send("PATCH", `id=${b.id}&done=${encodeURIComponent(a)}&method=${m}`, "Payment recorded.")} />}
                   {b.date >= today && b.status === "new" && <>
                     {b.staffId !== "any" || <span className="time-sub">Choose a barber, then confirm.</span>}
                     <button type="button" className="btn btn-primary" disabled={busy || b.staffId === "any"} onClick={() => act(b, "confirmed", "Confirmed. Now tell the customer.")}>Confirm</button>
