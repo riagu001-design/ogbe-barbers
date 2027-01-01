@@ -26,7 +26,7 @@ ${card.message ? `<p style="${font};font-size:16px;font-style:italic;margin:18px
 <div style="border:1px solid #a98532;border-radius:8px;padding:16px;margin:22px 0 10px">
 <div style="font-size:11px;letter-spacing:3px">YOUR CODE</div>
 <div style="${font};font-size:24px;letter-spacing:2px;margin-top:6px">${card.code}</div></div>
-<p style="font-size:14px;line-height:1.5">Show this code in the salon.<br>14-16 Bridge Street, Walsall, WS1 1HP<br>07501 774197</p>
+<p style="font-size:14px;line-height:1.5">Show this card or code in the salon.<br>14-16 Bridge Street, Walsall, WS1 1HP<br>07501 774197</p>
 ${card.test ? '<p style="font-size:13px;color:#8a1f11"><strong>Test card: no money was taken and it cannot be spent.</strong></p>' : ""}
 </td></tr>
 <tr><td style="padding:0 28px 28px;text-align:center"><a href="${SITE}/book" style="display:inline-block;background:#14110b;color:#f5efe2;padding:13px 26px;border-radius:4px;text-decoration:none;font-size:15px">Book your visit</a><p style="font-size:14px;margin:14px 0 0"><a href="${SITE}/gift-cards#balance" style="color:#77591a">Check your balance</a></p></td></tr>

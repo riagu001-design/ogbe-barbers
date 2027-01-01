@@ -52,7 +52,7 @@ export default function Dashboard({ team, meId, name, today, bookings, open, ent
                 <p>{b.services.join(", ")} ({b.minutes} mins)</p>
                 <p>{b.status === "confirmed" ? "Confirmed" : "Waiting for the owner to confirm"}</p>
               </div>
-              {b.status === "confirmed" && b.date <= today && <Done suggested={startingPrice(b)} busy={busy} onDone={(a, method) => send({ action: "done", id: b.id, amount: a, method }, "Payment recorded.")} />}
+              {b.status === "confirmed" && b.date <= today && <Done suggested={startingPrice(b)} busy={busy} onDone={(a, pay) => send({ action: "done", id: b.id, amount: a, ...pay }, "Payment recorded.")} />}
             </li>
           ))}
         </ul>

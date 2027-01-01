@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { cardKey } from "@/lib/giftcard-types";
 import { getCards } from "@/lib/payments";
 import { caught, fail } from "@/lib/respond";
 
@@ -16,13 +17,13 @@ export async function POST(req: Request) {
 
     const body = await req.json().catch(() => ({}));
     // Accept the code with or without OGBE, dashes, spaces or capitals.
-    const key = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/^OGBE/, "");
-    const typed = key(String(body?.code ?? "").slice(0, 40));
-    if (typed.length !== 8) return fail("Type the full code, like OGBE-AB12-CD34.");
-    const card = (await getCards()).find((c) => key(c.code) === typed);
+    const typed = cardKey(String(body?.code ?? "").slice(0, 200));
+    if (!typed) return fail("Type the full code, like OGBE-AB12-CD34.");
+    const card = (await getCards()).find((c) => cardKey(c.code) === typed);
     if (!card) return fail("We cannot find that card. Check the code and try again.", 404);
     // Names and emails are never sent back.
-    const { code, amountPence, balancePence, uses, test } = card;
+    const { code, amountPence, balancePence, test } = card;
+    const uses = card.uses.map(({ date, pence }) => ({ date, pence }));
     return NextResponse.json({ code, amountPence, balancePence, uses, test }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     return caught(e);

@@ -1,8 +1,9 @@
 "use client";
 import { useState } from "react";
 import { allServices } from "@/lib/services";
+import PayFields, { noPay } from "./PayFields";
 
-const empty = { staff: "", customer: "", service: "", amount: "", method: "" };
+const empty = { staff: "", customer: "", service: "", amount: "", ...noPay };
 
 // A job that is already finished and paid for. With a team list, the owner picks who did it.
 export default function WalkInForm({ team, busy, save }: { team?: { id: string; name: string }[]; busy: boolean; save: (job: Record<string, string>) => Promise<boolean> }) {
@@ -21,9 +22,7 @@ export default function WalkInForm({ team, busy, save }: { team?: { id: string; 
         </select>
       </label>
       <label className="form-group"><span className="label">Amount paid (£)</span><input {...bind("amount")} type="number" min="0.01" max="1000" step="0.01" required inputMode="decimal" /></label>
-      <label className="form-group"><span className="label">Paid by</span>
-        <select {...bind("method")} required><option value="">Cash or card?</option><option value="cash">Cash</option><option value="card">Card</option></select>
-      </label>
+      <PayFields className="form-group" value={form} set={(pay) => setForm({ ...form, ...pay })} />
       <button className="btn btn-primary" disabled={busy}>Record job</button>
     </form>
   );

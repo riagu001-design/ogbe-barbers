@@ -21,6 +21,7 @@ export default function GiftCards({ cards, status, canEmail }: { cards: GiftCard
         <div className="dash-actions"><a className="btn" href="/admin">Back to bookings</a></div>
       </div>
       {message && <p className="notice toast" role="status">{message}</p>}
+      <p className="hint">For a haircut or styling, choose &ldquo;Gift card&rdquo; when you mark the job as done and scan the card. The balance updates and the job is recorded. Use the box on a card below only for something that is not a job.</p>
       <input className="input-field" type="search" aria-label="Search gift cards" placeholder="Type the code or a name" value={search} onChange={(e) => setSearch(e.target.value)} />
       {!found.length && <p>{cards.length ? "No card matches that." : "No gift cards sold online yet."}</p>}
       <ul className="owner-list">

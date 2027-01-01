@@ -6,7 +6,7 @@ import { addTicket } from "@/lib/queue-add";
 import type { Ticket } from "@/lib/queue-types";
 import { caught, fail } from "@/lib/respond";
 import { addWalkIn, Refused, staffMember } from "@/lib/staff";
-import { asMethod } from "@/lib/staff-types";
+import { NO_PAY, parsePay } from "@/lib/staff-types";
 import { getTeam } from "@/lib/team";
 
 export const dynamic = "force-dynamic";
@@ -54,13 +54,13 @@ export async function POST(req: Request) {
     } else if (body.action === "finish") {
       const pence = Math.round(Number(body.amount) * 100);
       if (!(pence >= 1 && pence <= 100_000)) return fail("Enter the amount paid, up to £1,000.");
-      const method = asMethod(body.method);
-      if (!method) return fail("Choose cash or card.");
+      const pay = parsePay(body.method, body.code, body.rest);
+      if (!pay) return fail(NO_PAY);
       let ticket: Ticket | undefined;
       // Marked done first, so two taps cannot record the money twice.
       await update("serving", (t) => { ticket = t; return { ...t, status: "done" }; });
       try {
-        await addWalkIn(ticket!.barber, ticket!.barberName, [ticket!.service], pence, method, ticket!.name);
+        await addWalkIn(ticket!.barber, ticket!.barberName, [ticket!.service], pence, pay, ticket!.name);
       } catch (e) {
         await changeQueue((items) => items.map((t) => (t.id === ticket!.id ? { ...t, status: "serving" } : t)));
         throw e;

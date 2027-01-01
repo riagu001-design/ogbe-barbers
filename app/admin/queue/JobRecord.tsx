@@ -9,8 +9,8 @@ import WalkInForm from "../../components/WalkInForm";
 function download(list: Entry[]) {
   const cell = (v: string) => `"${(/^[=+\-@\t\r]/.test(v) ? `'${v}` : v).replace(/"/g, '""')}"`;
   const money = (p: number) => (p / 100).toFixed(2);
-  const rows = [["Date", "Team member", "Customer", "Service", "Type", "Paid by", "Paid", "Shop share", "Tax", "Take-home"],
-    ...list.map((e) => [e.date, e.staffName, e.customer ?? "", e.services.join(", "), e.source === "walkin" ? "Walk-in" : "Booking", e.method ?? "", money(e.amountPence), money(e.shopPence), money(e.taxPence), money(e.workerPence)])];
+  const rows = [["Date", "Team member", "Customer", "Service", "Type", "Paid by", "Gift card", "Paid", "Shop share", "Tax", "Take-home"],
+    ...list.map((e) => [e.date, e.staffName, e.customer ?? "", e.services.join(", "), e.source === "walkin" ? "Walk-in" : "Booking", e.method ?? "", money(e.giftPence ?? 0), money(e.amountPence), money(e.shopPence), money(e.taxPence), money(e.workerPence)])];
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map((r) => r.map(cell).join(",")).join("\r\n")], { type: "text/csv" }));
   link.download = "ogbe-jobs.csv";

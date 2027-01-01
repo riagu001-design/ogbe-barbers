@@ -3,6 +3,8 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
 import type { GiftCard } from "./giftcard-types";
+import { qrImage } from "./qr";
+import { SITE } from "./stripe";
 
 // The gift card on the website, drawn as a picture so it can go inside the email.
 const asset = (name: string) => readFile(path.join(process.cwd(), "lib/card-assets", name));
@@ -36,6 +38,9 @@ export async function cardImage(card: GiftCard) {
         </div>
         <div style={{ position: "absolute", top: 62, right: 68, width: 354, height: 532, display: "flex", padding: 9, border: `2px solid ${gold}`, borderRadius: "177px 177px 8px 8px" }}>
           <img src={arch} width={332} height={510} style={{ borderRadius: "166px 166px 4px 4px" }} />
+        </div>
+        <div style={{ position: "absolute", right: 91, bottom: 85, width: 210, height: 210, display: "flex", background: "#fff", border: `2px solid ${gold}`, borderRadius: 10, padding: 4 }}>
+          <img src={qrImage(`${SITE}/gift-cards?code=${card.code}`)} width={198} height={198} />
         </div>
       </div>
     ),

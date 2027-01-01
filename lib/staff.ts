@@ -6,7 +6,9 @@ import { getTeam, r2, storageReady } from "./team";
 import { addPoints, removePoints } from "./customers";
 import { changeBookings } from "./bookings";
 import { ukNow, type Booking } from "./booking-types";
-import { DEFAULT_SETTINGS, split, type Entry, type Hours, type Method, type Settings } from "./staff-types";
+import { DEFAULT_SETTINGS, pounds, split, type Entry, type Hours, type Pay, type Settings } from "./staff-types";
+import { cardKey, type GiftCard } from "./giftcard-types";
+import { testMode } from "./stripe";
 
 export class Refused extends Error {}
 export const STAFF_COOKIE = "ogbe_staff";
@@ -89,17 +91,50 @@ export async function staffMember() {
   return (await getTeam()).find((m) => m.id === id) ?? null;
 }
 
-async function addEntry(e: Omit<Entry, "amountPence" | "taxPence" | "shopPence" | "workerPence" | "created">, amountPence: number) {
-  if (!Number.isInteger(amountPence) || amountPence < 1 || amountPence > 100_000) throw new Refused("Enter the amount paid, up to £1,000.");
-  const entry: Entry = { ...e, ...split(amountPence, await getSettings()), created: new Date().toISOString() };
-  await change<Entry[]>(MONEY, [], (list) => {
-    if (list.some((x) => x.id === entry.id)) throw new Refused("That payment is already recorded.");
-    return [...list, entry];
+const CARDS = "giftcards/cards.json";
+
+// Takes money off a gift card for one job. Nothing is taken if the rest of the bill has no payment method.
+async function takeFromCard(ref: string, key: string, due: number, hasRest: boolean) {
+  let taken = 0;
+  await change<GiftCard[]>(CARDS, [], (list) => {
+    const card = list.find((c) => cardKey(c.code) === key && c.test === testMode());
+    if (!card) throw new Refused("We cannot find that gift card. Check the code and try again.");
+    if (card.uses.some((u) => u.ref === ref)) throw new Refused("That payment is already recorded.");
+    if (!card.balancePence) throw new Refused("That gift card has nothing left on it.");
+    taken = Math.min(card.balancePence, due);
+    if (taken < due && !hasRest) throw new Refused(`Only ${pounds(card.balancePence)} is left on this card. Choose how the other ${pounds(due - taken)} was paid.`);
+    return list.map((c) => (c === card ? { ...c, balancePence: c.balancePence - taken, uses: [...c.uses, { date: ukNow().date, pence: taken, ref }] } : c));
   });
+  return taken;
+}
+
+const giveBack = (ref: string) => change<GiftCard[]>(CARDS, [], (list) => list.map((c) => {
+  const use = c.uses.find((u) => u.ref === ref);
+  return use ? { ...c, balancePence: c.balancePence + use.pence, uses: c.uses.filter((u) => u !== use) } : c;
+}));
+
+// prepaid is a deposit already paid online, which must not come off a gift card as well.
+async function addEntry(e: Omit<Entry, "amountPence" | "taxPence" | "shopPence" | "workerPence" | "created" | "method" | "giftPence">, amountPence: number, pay: Pay, prepaid = 0) {
+  if (!Number.isInteger(amountPence) || amountPence < 1 || amountPence > 100_000) throw new Refused("Enter the amount paid, up to £1,000.");
+  const settings = await getSettings();
+  const due = amountPence - prepaid;
+  if (pay.code && due <= 0) throw new Refused("The deposit already covers this, so no gift card is needed.");
+  const giftPence = pay.code ? await takeFromCard(e.id, pay.code, due, Boolean(pay.method)) : 0;
+  const method = giftPence && giftPence === due ? (prepaid ? "card" : undefined) : pay.method;
+  const entry: Entry = { ...e, method, ...(giftPence ? { giftPence } : {}), ...split(amountPence, settings), created: new Date().toISOString() };
+  try {
+    await change<Entry[]>(MONEY, [], (list) => {
+      if (list.some((x) => x.id === entry.id)) throw new Refused("That payment is already recorded.");
+      return [...list, entry];
+    });
+  } catch (err) {
+    if (giftPence) await giveBack(e.id);
+    throw err;
+  }
 }
 
 // Records the money for a confirmed booking and marks it as done.
-export async function completeBooking(bookingId: string, amountPence: number, method?: Method, onlyStaff?: string) {
+export async function completeBooking(bookingId: string, amountPence: number, pay: Pay, onlyStaff?: string) {
   let found: Booking | undefined;
   await changeBookings((list) => {
     found = list.find((b) => b.id === bookingId && (!onlyStaff || b.staffId === onlyStaff));
@@ -109,13 +144,13 @@ export async function completeBooking(bookingId: string, amountPence: number, me
     return list;
   });
   const b = found!;
-  await addEntry({ id: `b-${b.id}`, bookingId: b.id, source: "booking", staffId: b.staffId, staffName: b.staffName, date: b.date, services: b.services, customer: b.name, method }, amountPence);
+  await addEntry({ id: `b-${b.id}`, bookingId: b.id, source: "booking", staffId: b.staffId, staffName: b.staffName, date: b.date, services: b.services, customer: b.name }, amountPence, pay, b.refunded ? 0 : b.paidPence ?? 0);
   if (b.customerId) await addPoints(b.customerId, { id: `b-${b.id}`, date: b.date, points: Math.floor(amountPence / 100), note: b.services.join(", ") });
   await changeBookings((list) => list.map((x) => (x.id === b.id ? { ...x, status: "completed" } : x)));
 }
 
-export const addWalkIn = (staffId: string, staffName: string, services: string[], amountPence: number, method: Method, customer = "") =>
-  addEntry({ id: `w-${crypto.randomUUID()}`, source: "walkin", staffId, staffName, date: ukNow().date, services, method, customer: customer.trim().slice(0, 40) }, amountPence);
+export const addWalkIn = (staffId: string, staffName: string, services: string[], amountPence: number, pay: Pay, customer = "") =>
+  addEntry({ id: `w-${crypto.randomUUID()}`, source: "walkin", staffId, staffName, date: ukNow().date, services, customer: customer.trim().slice(0, 40) }, amountPence, pay);
 
 export async function removeEntry(id: string) {
   let gone: Entry | undefined;
@@ -123,6 +158,7 @@ export async function removeEntry(id: string) {
     gone = list.find((e) => e.id === id);
     return list.filter((e) => e.id !== id);
   });
+  if (gone?.giftPence) await giveBack(gone.id);
   if (gone?.bookingId) await removePoints(gone.id);
   if (gone?.bookingId) await changeBookings((list) => list.map((b) => (b.id === gone!.bookingId && b.status === "completed" ? { ...b, status: "confirmed" } : b)));
 }

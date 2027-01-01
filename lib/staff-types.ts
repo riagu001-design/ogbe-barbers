@@ -1,4 +1,5 @@
 import { isLate, LATE_EXTRA_PENCE, toMinutes, type Booking } from "./booking-types";
+import { cardKey } from "./giftcard-types";
 import { allServices } from "./services";
 
 export type Day = { on: boolean; start: string; end: string }; // "09:00"
@@ -8,9 +9,19 @@ export type Entry = {
   id: string; created: string; staffId: string; staffName: string; date: string;
   services: string[]; amountPence: number; taxPence: number; shopPence: number; workerPence: number;
   source: "booking" | "walkin"; bookingId?: string; customer?: string; method?: Method;
+  giftPence?: number; // the part paid with a gift card; method covers the rest
 };
 export type Method = "cash" | "card";
 export const asMethod = (v: unknown): Method | undefined => (v === "cash" || v === "card" ? v : undefined);
+export type Pay = { method?: Method; code?: string };
+export function parsePay(method: unknown, code: unknown, rest: unknown): Pay | null {
+  if (method === "gift") {
+    const key = cardKey(String(code ?? "").slice(0, 200));
+    return key ? { code: key, method: asMethod(rest) } : null;
+  }
+  return asMethod(method) ? { method: asMethod(method) } : null;
+}
+export const NO_PAY = "Choose cash, card or gift card. For a gift card, scan it or type the full code.";
 
 export const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 export const DEFAULT_SETTINGS: Settings = { taxPercent: 12 };

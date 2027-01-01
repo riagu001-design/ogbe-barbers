@@ -82,7 +82,7 @@ export default function Bookings({ initial, today, team }: { initial: Booking[];
                       {team.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
                     </select>
                   )}
-                  {b.status === "confirmed" && b.date <= today && b.staffId !== "any" && <Done suggested={startingPrice(b)} busy={busy} onDone={(a, m) => send("PATCH", `id=${b.id}&done=${encodeURIComponent(a)}&method=${m}`, "Payment recorded.")} />}
+                  {b.status === "confirmed" && b.date <= today && b.staffId !== "any" && <Done suggested={startingPrice(b)} busy={busy} onDone={(a, pay) => send("PATCH", `id=${b.id}&done=${encodeURIComponent(a)}&${new URLSearchParams(pay)}`, "Payment recorded.")} />}
                   {b.date >= today && b.status === "new" && <>
                     {b.staffId !== "any" || <span className="time-sub">Choose a barber, then confirm.</span>}
                     <button type="button" className="btn btn-primary" disabled={busy || b.staffId === "any"} onClick={() => act(b, "confirmed", "Confirmed. Now tell the customer.")}>Confirm</button>

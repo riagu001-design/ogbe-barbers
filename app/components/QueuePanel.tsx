@@ -75,7 +75,7 @@ export default function QueuePanel({ team, meId }: { team: Chair[]; meId?: strin
             </div>
             {t.status === "serving" ? (!meId || t.barber === meId) && (
               <div className="q-acts">
-                <Done suggested={t.pricePence} busy={busy} onDone={(amount, method) => send({ action: "finish", id: t.id, amount, method })} />
+                <Done suggested={t.pricePence} busy={busy} onDone={(amount, pay) => send({ action: "finish", id: t.id, amount, ...pay })} />
                 <button type="button" className="q-link" disabled={busy} onClick={() => send({ action: "back", id: t.id })}>Back to waiting</button>
               </div>
             ) : (

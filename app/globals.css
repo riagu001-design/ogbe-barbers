@@ -345,3 +345,7 @@ body:has(.booking-card) .rd-bar { display: none; }
 @media (max-width:600px){.q-acts .done-form{flex-wrap:wrap}.q-acts .done-form label{flex:1 1 40%}.q-acts .done-form .btn{flex:1 1 100%}}
 .q-acts .done-form select.input-field{width:100%;min-width:0}.queue-add{margin-bottom:16px}
 .q-page.checkin .q-grid>.framed{order:-1}.q-page.checkin .q-hero{padding-top:20px}.q-page.checkin .q-stats{margin-bottom:20px}
+.gift-pay{flex:1 0 100%;grid-column:1/-1;display:grid;gap:10px;min-width:0}.gift-pay-code{display:flex;flex-wrap:wrap;gap:8px}.gift-pay-code .input-field{flex:1 1 180px;min-width:0}.gift-pay .notice{margin:0}
+.done-form:has(.gift-pay),.q-acts .done-form:has(.gift-pay){flex-wrap:wrap}.q-acts .done-form:has(.gift-pay){flex-basis:100%}.done-form .gift-pay label{max-width:none}.q-acts .gift-pay-code .input-field{width:auto}.q-acts .gift-pay select.input-field{width:100%}
+.scanner{position:fixed;inset:0;z-index:1000;background:#0b0906;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center}.scanner video{width:min(100%,440px);max-height:60vh;border:2px solid var(--gold);border-radius:14px;object-fit:cover}
+.card-qr{margin:16px 0 0}.card-qr img{display:block;width:180px;height:180px;margin:0 auto;border-radius:8px;background:#fff}.card-qr figcaption{margin-top:8px;color:var(--soft)}
