@@ -32,7 +32,7 @@ async function save(req: Request) {
     id: old?.id ?? crypto.randomUUID(),
     name: text("name"),
     nickname: text("nickname"),
-    label: text("label", 30),
+    label: text("label", 60),
     role: text("role") || "Barber",
     specialities: text("specialities", 200),
     bio: text("bio", 600),

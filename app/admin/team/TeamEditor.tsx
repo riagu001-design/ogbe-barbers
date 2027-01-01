@@ -89,7 +89,7 @@ export default function TeamEditor({ initial, ready }: { initial: Member[]; read
             {fields.map(([key, label, hint]) => (
               <label className="form-group" key={key}>
                 <span className="label">{label}</span>
-                <input className="input-field" required={key === "name"} placeholder={hint} value={String(form[key])} onChange={(e) => setForm({ ...form, [key]: e.target.value })} />
+                <input className="input-field" maxLength={key === "specialities" ? 200 : key === "label" ? 60 : 80} required={key === "name"} placeholder={hint} value={String(form[key])} onChange={(e) => setForm({ ...form, [key]: e.target.value })} />
               </label>
             ))}
             <label className="form-group span-2">

@@ -64,10 +64,10 @@ main{min-height:60vh}
 .menu-column .s-btn{background:var(--black);min-height:44px;padding:0 16px}
 
 /* team */
-.team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:20px}
+.team-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:20px}.team-grid>*{flex:0 1 360px;min-width:0;max-width:100%;overflow-wrap:break-word}
 .team-profile-card{background:var(--coal);display:flex;flex-direction:column}
 .profile-image-wrap{padding:24px 24px 0}
-.profile-monogram{aspect-ratio:1.2;border-radius:999px 999px 0 0;background:var(--black);display:grid;place-items:center;font:400 6rem var(--disp);color:var(--gold)}
+.profile-monogram{aspect-ratio:4/5;border-radius:6px;background:var(--black);display:grid;place-items:center;font:400 6rem var(--disp);color:var(--gold)}
 .role-badge{display:block;color:var(--gold-hi);font-weight:600;font-size:.9rem;margin-top:16px;text-transform:capitalize}
 .profile-body{padding:8px 24px 24px;display:flex;flex-direction:column;gap:16px;flex:1}.profile-body h2{margin:0}
 .nickname,.role-title,.bio-text,.time-sub{color:var(--soft)}
@@ -181,7 +181,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .gift-card-form-card h2:not(:first-child){margin-top:36px}
 
 /* team photos and owner editor */
-.profile-photo{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 20%;border-radius:999px 999px 0 0}
+.profile-photo{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 15%;border-radius:6px}
 .owner-login{max-width:460px;display:flex;flex-direction:column;gap:16px}
 .owner-list{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:12px}.owner-list li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px}
 .owner-photo{display:flex;align-items:center;gap:16px;margin-bottom:0;min-width:0}.owner-photo img,.owner-photo>span{width:84px;height:84px;flex:none;border-radius:50%;object-fit:cover;background:var(--black);display:grid;place-items:center;color:var(--gold);font-size:2rem}.owner-photo input{max-width:100%}.owner-photo h3{margin:0}.owner-photo p{margin:0}

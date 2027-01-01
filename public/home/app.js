@@ -40,3 +40,13 @@ box.replaceChildren(...kept);box.hidden=!kept.length;
 if(added.length){const g=document.createElement('div');g.className='frames own';g.append(...added);box.before(g);
 if(own.length>6){const a=document.createElement('a');a.className='btn line more';a.href='/gallery';a.textContent='See all photos';box.after(a)}}
 if(!added.length&&!kept.length)$('#gallery').hidden=true;}).catch(()=>{});
+
+// The team section shows the real people (edited at /admin/team). The comb drawing stays if they cannot be loaded.
+fetch('/api/team').then(r=>r.json()).then(team=>{if(!team.length)return;
+const s=$('#team'),el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e},ul=el('ul','','crew');
+team.forEach(m=>{const li=el('li'),a=el('a');a.href='/book?staff='+encodeURIComponent(m.id);
+let pic;if(m.photo){pic=new Image();pic.src=m.photo;pic.alt=m.name;pic.loading='lazy'}else pic=el('span',m.name.charAt(0),'initial');
+a.append(pic,el('b',m.name),el('span',m.role),el('em','Book'));li.append(a);ul.append(li)});
+const words=s.querySelector(':scope > div'),more=el('a','Meet the team','btn line');more.href='/team';
+s.querySelector('figure').remove();s.classList.add('people');words.querySelector('h2').after(ul);words.querySelector('.row').append(more);
+if(location.hash==='#team')s.scrollIntoView()}).catch(()=>{});

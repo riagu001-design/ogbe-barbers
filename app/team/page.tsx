@@ -49,7 +49,7 @@ export default async function TeamPage() {
                 </div>
               ) : (m.days || m.hours) && (
                 <div className="hours-meta">
-                  {m.days && <p><strong>Available:</strong> {m.days}</p>}
+                  <p><strong>Available:</strong> {m.days}</p>
                   {m.hours && <p className="time-sub">{m.hours}</p>}
                 </div>
               )}
